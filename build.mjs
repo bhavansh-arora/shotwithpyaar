@@ -3,7 +3,8 @@ import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node
 import { layout } from './src/layout.mjs'; import * as content from './src/content.mjs'; import { heart } from './src/brand.mjs';
 const root = path.dirname(fileURLToPath(import.meta.url)), site = JSON.parse(fs.readFileSync(path.join(root, 'src/site.json'), 'utf8'));
 const { shots, wall, functions, types } = content;
-fs.writeFileSync(path.join(root, 'assets/js/data.js'), '// Built from src/content.mjs and src/brand.mjs. Do not edit here.\nwindow.SWP=' + JSON.stringify({ shots, wall, functions, types, heart, pages: site.pages, links: { ig: site.instagram, dm: site.dm, form: site.form } }) + ';\n');
+const tour = []; for (const p of content.tour) tour.push([p + '.html', (await import(pathToFileURL(path.join(root, 'src/pages', p + '.mjs')).href)).default.body.split(' data-note="').length - 1]);
+fs.writeFileSync(path.join(root, 'assets/js/data.js'), '// Built from src/content.mjs and src/brand.mjs. Do not edit here.\nwindow.SWP=' + JSON.stringify({ shots, wall, functions, types, heart, tour, pages: site.pages, links: { ig: site.instagram, dm: site.dm, form: site.form } }) + ';\n');
 const hash = f => crypto.createHash('sha1').update(fs.readFileSync(path.join(root, f))).digest('hex').slice(0, 8);
 const v = Object.fromEntries(['assets/css/main.css', 'assets/js/data.js', 'assets/js/core.js', 'assets/js/motion.js', 'assets/js/tools.js'].map(f => [f, f + '?v=' + hash(f)]));
 /* keeps “I” with the word after it, so it never sits alone at the end of a line. Only text is touched, never tags, scripts or styles */

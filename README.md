@@ -25,7 +25,7 @@ Each photo’s two light colors are set next to it in `src/content.mjs` (`g`), p
 | `inquire.html` | The message writer |
 | `preview-pack.html` | What was found, what was built, what happens next. Hidden from search and from the menu |
 
-Add `?notes=1` to any address for a guided tour: short explanations on the page itself, with buttons to step from one to the next and from page to page.
+Add `?notes=1` to any address for a guided tour: eleven short notes on eight pages with one running count, and buttons to go on or back. The order and the count come from `tour` in `src/content.mjs`.
 
 ## Where messages go
 

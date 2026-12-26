@@ -102,13 +102,15 @@
   }
 
   /* ---------- DM writer ---------- */
+  /* the city field is as wide as the city. Browsers that can't do that by themselves get the width measured */
+  const GROWS = window.CSS?.supports?.('field-sizing', 'content'), pen = D.createElement('canvas').getContext('2d'), wide = el => { const c = getComputedStyle(el); pen.font = `${c.fontWeight} ${c.fontSize} ${c.fontFamily}`; return pen.measureText(el.value).width + el.value.length * (parseFloat(c.letterSpacing) || 0); };
   App.page(main => {
     const box = $('[data-dm]', main); if (!box) return; const f = $('form', box), msg = $('.dm__msg', box), eg = $('.dm__eg', box), { type, city, date, cover, note } = f.elements, hours = $('.dm__line output', f), when = $('.dm__when', f), fnsEl = $('.dm__fns', f), list = $('.dm__list', f), drawRows = rows(list), warn = $('[data-late]', f), nodate = $('[data-nodate]', f), more = $('[data-more]', f), back = $('[data-wed]', f), reset = $('[data-reset]', f);
     date.min = today(); const d = new Date(); d.setDate(d.getDate() + 170); d.setDate(d.getDate() + 6 - d.getDay());
     const sample = `Hi! I’m planning a wedding in Chicago and I’d love to have you there 💜\n\nDate(s): ${day(iso(d))}\nPhoto or content: both\nType of event: Wedding\nEstimated hours: 6`;
     function draw() {
       const { o, empty, text } = compose(), n = o.fns.length, kept = plan.fns.length && !n; [[type, o.type], [city, plan.city], [date, plan.date], [cover, o.cover], [note, plan.note]].forEach(([el, v]) => { if (el.value !== v) el.value = v; });
-      [type, city, date, cover].forEach(el => el.closest('.blank').classList.toggle('is-set', !!el.value && !(el === date && late(el.value)))); ask(date); hours.textContent = plan.hours || '?'; hours.closest('.step').classList.toggle('is-set', !!plan.hours);
+      [type, city, date, cover].forEach(el => el.closest('.blank').classList.toggle('is-set', !!el.value && !(el === date && late(el.value)))); ask(date); hours.textContent = plan.hours || '?'; $('.dm__hrs', f).textContent = plan.hours === 1 ? 'hour' : 'hours'; if (!GROWS) city.style.width = city.value ? `calc(${Math.ceil(wide(city))}px + 1em)` : ''; hours.closest('.step').classList.toggle('is-set', !!plan.hours);
       when.hidden = n > 0; fnsEl.hidden = list.hidden = !n; drawRows(o.fns.map(x => plan.fns.find(y => y.id === x.id))); if (n) fnsEl.textContent = `. We’re having ${n === 1 ? 'a ' + FN[o.fns[0].id].name.toLowerCase() : n + ' functions'}${o.around ? (n === 1 ? ' on ' : ' ') + o.dates : ''}${o.hours ? ', about ' + hrs(o.hours) + ' in total' : ''}.`;
       /* a year being typed passes through 0002 and 0020, so the warning waits a moment */
       clearTimeout(f._w); const bad = !n && late(plan.date); if (!bad) warn.hidden = true; else f._w = setTimeout(() => { warn.hidden = false; }, 700);
@@ -141,12 +143,15 @@
     ['It’s for reels, TikTok and stories, which is what content is made for.', 'Frames, prints and albums need a professional camera.', 'Websites look their best with high res photos.', 'It’s going everywhere, so you’ll want both kinds.'],
     ['You’d replay the noise and the laughing. That’s behind the scenes.', 'You want the one still that feels timeless.', 'You couldn’t choose. Fair enough.'],
     ['You already have a photographer, so I’ll film everything in between.', '', 'Nobody else is shooting it, so let’s cover everything.'],
-    ['', 'Portraits and graduations are made for framing.', 'Brands need clips that are fast and relatable.']
+    ['', '', 'Portraits and graduations are made for framing.', 'Brands need clips that are fast and relatable.']
   ];
   const FILM = { c: 'Your videographer makes the film. I make the reels, delivered next day.', p: 'Your videographer has the film, so I’ll take the stills.', b: 'Your videographer has the film, so I’ll take the stills and the reels.' };
   const RES = { c: ['Content person.', 'Reels, TikToks and behind the scenes, shot on iPhone in 4K and delivered next day.', 'content'], p: ['Photo person.', 'A professional camera, polished edits, and moments that feel timeless.', 'photo'], b: ['Both person.', '“Your story deserves to be captured in every way 🩷”', 'both'] };
+  /* the last answer says what the message is about. Something more exact that was picked earlier, like a baby shower or a café shoot, stays */
+  const GOAL = [['a wedding', wed], ['a party', t => TYPES[t] === 'Events/Parties'], ['a portrait shoot', t => /shoot$/.test(TYPES[t] || '')], ['a brand shoot', biz]];
   App.page(main => {
     const q = $('[data-quiz]', main); if (!q) return; const sets = $$('.quiz__q', q), dots = $$('.quiz__dots li', q), res = $('.quiz__r', q), back = $('.quiz__back', q); let i = 0, ans = [];
+    const goal = () => { const [t, fits] = GOAL[ans[4].o]; return plan.type && fits(plan.type) ? plan.type : t; };
     const pop = el => { if (window.gsap && !calm) gsap.from([...el.children].flatMap(c => c.matches('.quiz__o') ? [...c.children] : c), { opacity: 0, y: 22, duration: .4, ease: 'back.out(1.6)', stagger: .05, clearProps: 'all' }); };
     function show(n, focus) { i = n; sets.forEach((s, k) => { s.hidden = k !== n; }); res.hidden = n < sets.length; back.hidden = !n; dots.forEach((d, k) => d.classList.toggle('is-on', k < n)); if (n < sets.length) { pop(sets[n]); if (focus) $('button', sets[n]).focus({ preventScroll: true }); } else end(); }
     function end() {
@@ -154,9 +159,9 @@
       /* someone who already has a photographer needs content, whatever else they picked. A videographer only tips the scale: a wedding film and next day reels are different things */
       const who = ans[3].o; if (who === 0) r = 'c'; const [t, w, cover] = RES[r], reason = a => a.q === 3 && a.o === 1 ? FILM[r] : WHY[a.q][a.o];
       let why = ans.filter(a => reason(a) && (r === 'b' || a.code[0] === r || (a.q === 3 && who < 2))); if (who < 2) why = [...why.filter(a => a.q === 3), ...why.filter(a => a.q !== 3)];
-      $('.quiz__t', q).textContent = t; $('.quiz__w', q).textContent = w; $('.quiz__l', q).innerHTML = why.slice(0, 3).map(a => `<li>${reason(a)}</li>`).join(''); $('.quiz__l', q).className = 'quiz__l hearts'; save({ quiz: cover, ...(ans[4].o === 1 && !plan.type && !plan.fns.length ? { type: 'a portrait shoot' } : {}) }); pop(res); burst($('.quiz__t', q)); res.focus({ preventScroll: true }); App.say(`You’re a ${t} ${w}`);
+      $('.quiz__t', q).textContent = t; $('.quiz__w', q).textContent = w; $('.quiz__l', q).innerHTML = why.slice(0, 3).map(a => `<li>${reason(a)}</li>`).join(''); $('.quiz__l', q).className = 'quiz__l hearts'; save({ quiz: cover, ...(!plan.type && !plan.fns.length ? { type: goal() } : {}) }); pop(res); burst($('.quiz__t', q)); res.focus({ preventScroll: true }); App.say(`You’re a ${t} ${w}`);
     }
-    q.addEventListener('click', e => { if (e.target.closest('.quiz__r a[href="inquire.html"]')) { const quiz = plan.quiz, own = new Set(plan.fns.map(x => x.cover)).size > 1; /* an earlier pick gives way to the quiz, unless functions were given different answers one by one */ return save({ ...choose(''), quiz, ...(own ? {} : { fns: plan.fns.map(x => ({ ...x, cover: '' })) }) }); } const o = e.target.closest('.opt'); if (o) { ans[i] = { q: i, o: [...o.parentNode.children].indexOf(o), code: o.dataset.s }; show(i + 1, e.detail === 0); } else if (e.target.closest('.quiz__back')) show(i - 1); else if (e.target.closest('[data-again]')) { ans = []; show(0); } });
+    q.addEventListener('click', e => { if (e.target.closest('.quiz__r a[href="inquire.html"]')) { const quiz = plan.quiz, type = goal(), mine = biz(type) && plan.brief, own = !wed(type) || new Set(plan.fns.map(x => x.cover)).size > 1; /* an earlier pick gives way to the quiz, unless functions were given different answers one by one */ return save({ type, quiz, ...(mine ? { brief: { ...plan.brief, cover: '' } } : { cover: '' }), ...(own ? {} : { fns: plan.fns.map(x => ({ ...x, cover: '' })) }) }); } const o = e.target.closest('.opt'); if (o) { ans[i] = { q: i, o: [...o.parentNode.children].indexOf(o), code: o.dataset.s }; show(i + 1, e.detail === 0); } else if (e.target.closest('.quiz__back')) show(i - 1); else if (e.target.closest('[data-again]')) { ans = []; show(0); } });
   });
 
   /* ---------- brand brief ---------- */

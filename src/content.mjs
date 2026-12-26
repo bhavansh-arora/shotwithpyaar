@@ -84,6 +84,9 @@ export const versus = {
   photo: { name: 'Photography', list: ['Shot on a professional camera', 'High res, polished, and edited', 'Can be used for websites, prints, and social media', 'Captures moments that feel timeless'] }
 };
 
+// The ?notes=1 tour, page by page. The build counts the notes on each page, so the tour has one running total
+export const tour = ['index', 'weddings', 'photo-or-content', 'work', 'brands', 'about', 'notes', 'inquire'];
+
 export const faqs = {
   delivery: ['When will I get everything?', 'Content is made for socials and delivered next day. Photos are edited first, so ask me for the timeline when you inquire and I’ll give you a date for your event.'],
   both: ['Can you do photography and content on the same day?', 'Yes, I do both: 4K iPhone and G7X content for the real time moments, and professional camera shots for the ones that go on the wall.'],
