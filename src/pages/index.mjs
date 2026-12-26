@@ -1,4 +1,4 @@
-import { img, btn, ghost, feed, urduSvg, bubble, lit, light, VIOLET } from '../layout.mjs';
+import { img, shot, btn, ghost, feed, urduSvg, bubble, lit, light, VIOLET } from '../layout.mjs';
 import { dmWriter, compare } from '../parts.mjs';
 import { functions, notes, shots } from '../content.mjs';
 /* the photos in the turning hero, with the part of each one to keep on a 10 by 14 card */
@@ -19,8 +19,7 @@ export default {
 <div class="arc" data-arc role="group" aria-label="Recent work">${deck.map(card).join('')}<button type="button" class="arc__pause" aria-label="Pause the photos" aria-pressed="false"></button></div>
 <div class="hero__f"><p class="hero__p">That’s Urdu for love. Photos and content for weddings, events and brands in Chicago and Texas.</p><div class="row">${btn('inquire.html', 'Write your DM')}${ghost('work.html', 'See the work')}</div></div></section>
 
-<section class="sec say"${lit('sana-makeup')} data-note="Your introduction post, word for word. It lights up as people scroll, so they read it." data-over=".say__t"><div class="wrap say__in"><div class="say__urdu">${urduSvg()}<p><i>pyaar</i></p></div>
-<p class="say__t" data-light>Love, care, and intention. Based in Chicago, ShotWithPyaar is here to capture the magic behind brands, ${chip('launch-room')} events, ${chip('garden-fan')} products, ${chip('candle-studio')} &amp; moments ${chip('dholki-hands')} that matter. Whether it’s creating video content or telling your unique story through photos, the goal is always the same: <strong>connection.</strong></p></div></section>
+<section class="sec say"${lit('sana-makeup')} data-note="Your introduction post, word for word. It lights up as people scroll, so they read it." data-over=".say__t"><div class="wrap"><p class="say__t" data-light><span class="say__urdu">${urduSvg()}</span>Love, care, and intention. Based in Chicago, ShotWithPyaar is here to capture the magic behind brands, ${chip('launch-room')} events, ${chip('garden-fan')} products, ${chip('candle-studio')} &amp; moments ${chip('dholki-hands')} that matter. Whether it’s creating video content or telling your unique story through photos, the goal is always the same: <strong>connection.</strong></p></div></section>
 
 <section class="sec seven"${lit('mehndi-palms')}><div class="wrap"><div class="head"><h2 class="h2" data-words>Seven functions. <br><i>Seven kinds of light.</i></h2><div class="head__r"><p>From the baat pakki to the walima. Pick yours and they go straight into your plan.</p>${ghost('weddings.html#planner', 'Plan your functions')}</div></div>
 <div class="acc" data-acc>${functions.map(pan).join('')}</div></div></section>
@@ -30,7 +29,10 @@ export default {
 <div class="b b--reel glass"><a class="b__t" href="photo-or-content.html">Creates behind the scenes content, TikToks, and Reels using iPhone 16 Pro Max</a>${feed(['engagement-rings', 'khigga', 'seoul'], { sizes: '(min-width:900px) 24vw, 64vw' })}</div>
 ${tile('parties.html', 'garden-laugh', 'Captures the memories you love: candid moments, first looks, and more — through photography or content creation', '50% 40%')}${tile('weddings.html', 'nimrah-cake-cut', 'Covers weddings, events, and celebrations through the art of storytelling', '70% 50%')}${tile('brands.html', 'matcha', 'Creates meaningful content for restaurants, brands, and products', '50% 60%')}</div><p class="more">…and more! ${ghost('work.html', 'See the work')}</p></div></section>
 
-<section class="sec mom"${lit('nimrah-cake-cut')}><div class="wrap mom__in"><div class="mom__copy"><h2 class="h1" data-words>Mom <i>approved.</i></h2><p class="lead">Real messages from clients, straight out of my pyaar notes. Typos and all.</p><div class="row">${ghost('notes.html', 'Read all the notes')}</div></div><div class="mom__chat" data-chat>${bubble(pick('mom-wedding'), 'msg--in')}${bubble(pick('salaam'), 'msg--in')}${bubble(pick('killed-it'), 'msg--in')}</div></div></section>
+<section class="sec mom"${lit('nimrah-cake-cut')}><div class="wide mom__in"><div class="lamp lamp__c mom__copy"><h2 class="h1" data-words>Mom <i>approved.</i></h2><div><p class="lead">Real messages from clients, straight out of my pyaar notes. Typos and all.</p><div class="row">${ghost('notes.html', 'Read all the notes')}</div></div></div>
+<div class="mom__chat" data-chat>${bubble(pick('mom-wedding'), 'msg--in')}${bubble(pick('killed-it'), 'msg--in')}${bubble(pick('gift'), 'msg--in mom__x')}</div>
+<div class="mom__pic" data-chat>${shot('riya-roses', { cls: 'tile', sizes: '(min-width:1000px) 24vw, (min-width:760px) 46vw, 92vw', pos: '50% 0%' })}${bubble(pick('riya'), 'msg--in')}</div>
+<div class="mom__chat mom__x" data-chat>${bubble(pick('salaam'), 'msg--in')}${bubble(pick('videos'), 'msg--in')}${bubble(pick('insane'), 'msg--in')}</div></div></section>
 
 <section class="sec book" id="book"${lit(VIOLET)}><div class="wrap"><div class="head"><h2 class="h2" data-words>Fill in the blanks, and <i>your DM is written.</i></h2><div class="head__r"><p>Date, photo or content, type of event, estimated hours. With those four I can plan properly and arrive with the right equipment.</p></div></div>${dmWriter()}</div></section>`
 };

@@ -1,4 +1,4 @@
-import { faqSection, faqSchema, shot, lit, ghost, VIOLET } from '../layout.mjs';
+import { faqBlock, faqSchema, img, lit, ghost, VIOLET } from '../layout.mjs';
 import { dmWriter } from '../parts.mjs';
 import { faqs } from '../content.mjs';
 import site from '../site.json' with { type: 'json' };
@@ -9,7 +9,5 @@ export default {
   schema: [faqSchema(qa)],
   body: `<section class="top iq"${lit(VIOLET)} data-note="Whatever people picked on other pages is already filled in here. Then it opens your DMs or your own Jotform." data-see="[data-dm]" data-over="[data-dm]"><div class="wrap"><div class="head"><h1 class="h1" data-words>Every project begins with <i>a little bit of pyaar.</i></h1><div class="head__r"><p>And four details. “Providing these details helps me plan properly &amp; arrive with the right equipment and setup.”</p></div></div><div>${dmWriter({ reasons: true })}</div></div></section>
 
-<section class="sec wood formy"${lit('mehndi-palms')}><div class="wrap wood__in"><div class="wood__pic">${shot('mehndi-palms', { sizes: '(min-width:900px) 46vw, 92vw', pos: '50% 68%' })}</div><div class="wood__copy"><h2 class="h2" data-words>Or just <i>say hi.</i></h2><p class="lead">No date, no plan, only an idea? That’s a fine place to start.</p><div class="row">${ghost(site.dm, 'Say hi on Instagram', 'target="_blank" rel="noopener"')}</div></div></div></section>
-
-${faqSection('Before you send it.', qa, 'dholki-hands')}`
+<section class="sec blk"${lit('mehndi-palms')}><div class="wide two two--ask"><div class="lamp hi">${img('mehndi-palms', { sizes: '(min-width:1000px) 42vw, 94vw', pos: '50% 72%', alt: '' })}<div class="hi__c"><h2 class="h2" data-words>Or just <i>say hi.</i></h2><p class="lead">No date, no plan, only an idea? That’s a fine place to start.</p><div class="row">${ghost(site.dm, 'Say hi on Instagram', 'target="_blank" rel="noopener"')}</div></div></div><div class="lamp lamp__c asks"><h2 class="h2 h2--two" data-words>Before you <br><i>send it.</i></h2>${faqBlock(qa, true)}</div></div></section>`
 };

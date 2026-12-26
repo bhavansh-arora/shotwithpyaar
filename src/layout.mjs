@@ -1,5 +1,6 @@
 import { word, heart, tagline, urdu } from './brand.mjs';
 import { shots } from './content.mjs';
+import site from './site.json' with { type: 'json' };
 
 /* ---------- small helpers used by every page ---------- */
 export const esc = s => String(s).replace(/&(?!\w+;|#)/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
@@ -26,13 +27,13 @@ export const feed = (ids, { cls = '', sizes = '(min-width:900px) 22vw, 60vw', ea
 export const btn = (href, text, cls = '', attrs = '') => `<a class="btn ${cls}" href="${href}" ${attrs}><span>${text}</span></a>`;
 export const ghost = (href, text, attrs = '') => btn(href, text, 'btn--line', attrs);
 export const list = l => `<ul class="hearts">${l.map(t => `<li>${t}</li>`).join('')}</ul>`;
-export const faqBlock = l => `<div class="faq">${l.map(([q, a]) => `<details class="faq__item"><summary>${q}<span class="faq__x" aria-hidden="true"></span></summary><div class="faq__a"><p>${a}</p></div></details>`).join('')}</div>`;
-export const faqSection = (title, l, g) => `<section class="sec asks"${lit(g)}><div class="wrap asks__in"><h2 class="h2" data-words>${title}</h2>${faqBlock(l)}</div></section>`;
+export const faqBlock = (l, first) => `<div class="faq">${l.map(([q, a], i) => `<details class="faq__item"${first && !i ? ' open' : ''}><summary>${q}<span class="faq__x" aria-hidden="true"></span></summary><div class="faq__a"><p>${a}</p></div></details>`).join('')}</div>`;
+export const faqSection = (title, l, g) => `<section class="sec asks"${lit(g)}><div class="wrap asks__in"><div class="asks__l"><h2 class="h2" data-words>${title}</h2><p class="asks__p">Something else? <a class="tlink" href="${site.dm}" target="_blank" rel="noopener">Ask me on Instagram</a></p></div>${faqBlock(l)}</div></section>`;
 export const faqSchema = l => ({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: l.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a.replace(/<[^>]+>/g, '') } })) });
 export const bubble = (n, cls = '') => `<figure class="msg ${cls}"><blockquote>${n.text.map(t => `<p class="msg__b">${t}</p>`).join('')}</blockquote><figcaption>${n.who}${n.said ? `<span>My caption: “${n.said}”</span>` : ''}</figcaption></figure>`;
 /* closing call to action, one per page, always with a concrete next step. The photo fades into its own light.
-   look: '' photo on the right, 'flip' photo on the left, 'mid' the words on both sides of the photo. go: what to press, when it is not the usual two buttons */
-export const closer = ({ title, text, href = 'inquire.html', cta = 'Write your DM', alt = ['work.html', 'See the work'], shot: id, pos = '50% 40%', look = '', go = '' }) => `<section class="closer${look ? ' closer--' + look : ''}"${lit(id)}><div class="closer__in"><div class="closer__pic" aria-hidden="true">${img(id, { sizes: '(min-width:900px) 56vw, 92vw', alt: '', pos })}</div><div class="closer__copy"><h2 class="h2" data-words>${title}</h2><p class="lead">${text}</p>${go || `<div class="row">${btn(href, cta)}${ghost(alt[0], alt[1])}</div>`}</div></div></section>`;
+   look: '' photo on the right, 'flip' photo on the left, 'mid' the words on both sides of the photo, 'closer--both' with shot2: two photos that run into each other. go: what to press, when it is not the usual two buttons */
+export const closer = ({ title, text, href = 'inquire.html', cta = 'Write your DM', alt = ['work.html', 'See the work'], shot: id, pos = '50% 40%', shot2, pos2, look = '', go = '' }) => `<section class="closer${look ? ' closer--' + look : ''}"${lit(id)}><div class="closer__in"><div class="closer__pic" aria-hidden="true">${img(id, { sizes: '(min-width:900px) 56vw, 92vw', alt: '', pos })}</div>${shot2 ? `<div class="closer__pic closer__pic--2" aria-hidden="true">${img(shot2, { sizes: '(min-width:900px) 56vw, 92vw', alt: '', pos: pos2 })}</div>${tag(id)}${tag(shot2)}` : ''}<div class="closer__copy"><h2 class="h2" data-words>${title}</h2><p class="lead">${text}</p>${go || `<div class="row">${btn(href, cta)}${ghost(alt[0], alt[1])}</div>`}</div></div></section>`;
 
 /* ---------- the page shell ---------- */
 const NAVPIC = { 'work.html': 'sana-makeup', 'weddings.html': 'engagement-dance', 'parties.html': 'garden-laugh', 'brands.html': 'matcha', 'photo-or-content.html': 'nimrah-hands', 'notes.html': 'nikkah-car', 'about.html': 'dholki-hands', 'inquire.html': 'engagement-rings' };

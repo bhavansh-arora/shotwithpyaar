@@ -213,7 +213,7 @@
     return best ? [...col, ...best.a] : col;
   }
   App.page(main => {
-    const g = $('[data-gallery]', main); if (!g) return; const mas = $('[data-mas]', g), items = $$('.mas__i', mas), none = $('.wk__none', g); let cat = 'all', kind = 'all'; const ok = (el, c = cat) => (c === 'all' || S.shots[el.dataset.shot].cat === c) && (kind === 'all' || el.dataset.kind === kind);
+    const g = $('[data-gallery]', main); if (!g) return; const mas = $('[data-mas]', g), items = $$('.mas__i', mas), none = $('.wk__none', g); /* work.html#photo and work.html#content open with only those */ const want = () => ({ '#photo': 'photo', '#content': 'content' })[location.hash]; let cat = 'all', kind = want() || 'all'; const ok = (el, c = cat) => (c === 'all' || S.shots[el.dataset.shot].cat === c) && (kind === 'all' || el.dataset.kind === kind);
     mas.classList.add('is-js', 'is-still');
     function lay() {
       const w = mas.clientWidth, on = items.filter(i => ok(i)), n = Math.max(1, Math.min(w >= 1080 ? 4 : w >= 640 ? 3 : 2, on.length)), gap = parseFloat(getComputedStyle(mas).columnGap) || 12, cw = Math.min((w - gap * (n - 1)) / n, w >= 640 ? 440 : w), x0 = Math.round((w - cw * n - gap * (n - 1)) / 2);
@@ -229,7 +229,7 @@
     function set() { if (!many(cat, kind)) kind = 'all'; marks(); mas.classList.remove('is-still'); lay(); App.say(`${items.filter(i => ok(i)).length} photos`); const top = g.getBoundingClientRect().top; if (top < -40) App.to(scrollY + top, true); clearTimeout(g._r); g._r = setTimeout(() => window.ScrollTrigger?.refresh(), 750); }
     g.addEventListener('click', e => { const c = e.target.closest('[data-cat]'), k = e.target.closest('[data-kindf]'); if (c) { cat = c.dataset.cat; c.scrollIntoView({ inline: 'center', block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); set(); } if (k) { kind = k.dataset.kindf; set(); } if (e.target.closest('[data-showall]')) { cat = kind = 'all'; set(); } });
     const sc = $('.wk__sc', g), edge = () => { sc.style.setProperty('--a', Math.min(34, sc.scrollLeft) + 'px'); sc.style.setProperty('--z', Math.min(34, sc.scrollWidth - sc.clientWidth - sc.scrollLeft) + 'px'); }; sc.addEventListener('scroll', edge, { passive: true }); edge();
-    lay(); let lw = mas.clientWidth; const ro = new ResizeObserver(() => { edge(); if (mas.clientWidth === lw) return; lw = mas.clientWidth; mas.classList.add('is-still'); lay(); }); ro.observe(mas); return () => ro.disconnect();
+    if (kind !== 'all') marks(); lay(); let lw = mas.clientWidth; const ro = new ResizeObserver(() => { edge(); if (mas.clientWidth === lw) return; lw = mas.clientWidth; mas.classList.add('is-still'); lay(); }); ro.observe(mas); const turn = () => { if (want()) { kind = want(); cat = 'all'; set(); } }; addEventListener('hashchange', turn); return () => { ro.disconnect(); removeEventListener('hashchange', turn); };
   });
 
   /* ---------- photo viewer ---------- */

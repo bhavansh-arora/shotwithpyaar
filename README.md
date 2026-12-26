@@ -15,7 +15,7 @@ Each photo’s two light colors are set next to it in `src/content.mjs` (`g`), p
 | Page | What it is for |
 | --- | --- |
 | `index.html` | Home: a turning fan of photos, the meaning of the name, the seven functions, iPhone and camera compared, client messages, the message writer |
-| `work.html` | Every photo, filtered by event and by photography or iPhone content |
+| `work.html` | Every photo, filtered by event and by photography or iPhone content. `work.html#photo` and `work.html#content` open with only those, handy as links in a story or a DM |
 | `weddings.html` | Baat pakki to walima, one card each, plus the planner |
 | `parties.html` | Showers, birthdays, graduations and portraits |
 | `brands.html` | Restaurants, shops and launches, plus the brief builder |

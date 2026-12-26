@@ -63,13 +63,13 @@
   }
   App.page(main => {
     if (calm || !see) return; const hs = $$('[data-words]', main), late = App.moving ? 60 : 0; hs.forEach(split); if (App.moving) hs.forEach(h => { if (h.closest('.top,.hero')) h.classList.add('quick'); });
-    const sel = (innerWidth < 760 ? '.cov__l,' : '.cov__i,') + (innerWidth < 640 ? '.pb__l,' : '.pb__l li,') + '.lead,.row,.quote,.credit,.body,.head__r,.faq__item,.hearts li,.b,.dm,.plan__pick,.plan__body,.quiz,.brief__g,.brief__card,.lines > li,.pf__l li,.pc__l > *,.shot:not(.mas__i):not(.card):not(.shot--phone),.same .cmp,.say__urdu,.nw__cell,.nq__a,.nq__b,.nq footer,.nq .feed,.khigga .shot,.day,.city__copy,.acc,.letter__card,.roll__q,.closer__in,.wk__more,.foot__top > *';
+    const sel = (innerWidth < 760 ? '.cov__l,' : '.cov__i,') + (innerWidth < 640 ? '.pb__l,' : '.pb__l li,') + '.lead,.row,.quote,.credit,.body,.head__r,.faq__item,.hearts li,.b,.dm,.plan__pick,.plan__body,.quiz,.brief__g,.brief__card,.lines > li,.pf__l li,.pc__l > *,.shot:not(.mas__i):not(.card):not(.shot--phone),.same .cmp,.nw__cell,.nq__a,.nq__b,.nq footer,.nq .feed,.day,.city__copy,.acc,.why__copy,.letter__card,.lamp:not(.abh__room):not(.tall__l),.mom__chat,.asks__p,.roll__q,.closer__in,.wk__more,.foot__top > *';
     const all = [...new Set([...$$(sel, main), ...$$('.foot__top > *')])].filter(x => !x.closest('.top,.hero,.fnstack') && !x.parentElement.closest('.rv')), fold = innerHeight * 1.02;
     all.forEach(x => { if (!x.classList.contains('in') && (x.getBoundingClientRect().top + scrollY > fold || x.closest('.foot'))) x.classList.add('rv'); }); const wall = $$('.mas__i', main).filter(x => x.getBoundingClientRect().top + scrollY > fold); wall.forEach(x => x.classList.add('unlit'));
     const io = new IntersectionObserver(l => { let k = 0; l.sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top || a.boundingClientRect.left - b.boundingClientRect.left).forEach(e => { if (!e.isIntersecting) return; const x = e.target; io.unobserve(x); if (x.classList.contains('unlit')) { x.classList.remove('unlit'); return; } if (x.classList.contains('rv')) { x.style.setProperty('--d', Math.min(k++, 5) * 55 + 'ms'); x.classList.add('in'); setTimeout(() => { x.classList.remove('rv', 'in'); x.style.removeProperty('--d'); }, 1300); } else x.classList.add('in'); }); }, { rootMargin: '0px 0px 4% 0px' });
     const t = setTimeout(() => [...hs, ...$$('.rv'), ...wall].forEach(x => io.observe(x)), late);
     /* the first screen: words, then the text and the pictures under them */
-    const first = $$('.top .lead,.top .row,.top .head__r,.top .duo > *,.top .trio > *,.top .vs__c,.top .nh__pic,.top .nf__pic,.top .dm,.wk__pill,.hero__by,.hero__f > *,.abh__urdu', main); let tw; if (g && first.length) tw = g.from(first, { opacity: 0, y: 34, duration: App.moving ? .6 : .85, stagger: App.moving ? .035 : .06, delay: App.moving ? .06 : .18, ease: 'power3.out', clearProps: 'transform,opacity' });
+    const first = $$('.top .lead,.top .row,.top .head__r,.top .tall > *,.top .trio > *,.top .vs__c,.top .nh__pic,.top .nf__pic,.top .dm,.wk__pill,.hero__by,.hero__f > *', main); let tw; if (g && first.length) tw = g.from(first, { opacity: 0, y: 34, duration: App.moving ? .6 : .85, stagger: App.moving ? .035 : .06, delay: App.moving ? .06 : .18, ease: 'power3.out', clearProps: 'transform,opacity' });
     return () => { clearTimeout(t); io.disconnect(); tw?.kill(); };
   });
 
@@ -79,10 +79,10 @@
     const set = s => { const n = Math.ceil(s.progress * l.length); l.forEach((x, i) => x.classList.toggle('is-lit', i < n)); }, tr = ST.create({ trigger: t, start: 'top 82%', end: 'bottom 52%', onUpdate: set, onRefresh: set }); return () => tr.kill();
   });
 
-  /* ---------- function cards: each one stops under the menu, and dims and steps back while the next one slides over it. Tall cards on short screens show their end first ---------- */
+  /* ---------- function cards: each one stops near the top of the screen, and dims and steps back while the next one slides over it. Tall cards on short screens show their end first ---------- */
   App.page(main => {
     const f = $$('.fn', main); if (!f.length) return; const ins = f.map(x => $('.fn__in', x)), veil = ins.map(x => { const k = D.createElement('span'); k.className = 'fn__k'; x.append(k); return k; }); let vh = svh(), under = 80, raf = 0;
-    const fit = () => { vh = svh(); under = App.under(); f.forEach(x => x.style.setProperty('--st', Math.min(under, vh - x.offsetHeight) + 'px')); move(); };
+    const fit = () => { vh = svh(); under = App.pin(); f.forEach(x => x.style.setProperty('--st', Math.min(under, vh - x.offsetHeight) + 'px')); move(); };
     const move = () => { raf = 0; if (calm) return; f.forEach((x, i) => { const nx = f[i + 1]; if (!nx) return; const t = nx.getBoundingClientRect().top, p = clamp((vh - t) / (vh - under)); if (x._p === p) return; x._p = p; ins[i].style.transform = p ? `scale(${(1 - p * .06).toFixed(4)})` : ''; veil[i].style.opacity = (p * .7).toFixed(3); }); }, scroll = () => { raf ||= requestAnimationFrame(move); };
     fit(); const ro = new ResizeObserver(fit); f.forEach(x => ro.observe(x)); addEventListener('scroll', scroll, { passive: true }); return () => { ro.disconnect(); removeEventListener('scroll', scroll); cancelAnimationFrame(raf); };
   });
@@ -91,10 +91,10 @@
   App.page(main => { const c = $('[data-cmp]', main); if (!c || calm || !g || !see) return; const io = new IntersectionObserver(l => { if (!l[0].isIntersecting) return; io.disconnect(); if (c._touched) return; const o = { v: 50 }, tl = g.timeline({ delay: .35, onUpdate: () => { if (c._touched) tl.kill(); else c._set(o.v); } }); tl.to(o, { v: 74, duration: .7, ease: 'power2.inOut' }).to(o, { v: 28, duration: 1, ease: 'power2.inOut' }).to(o, { v: 50, duration: .7, ease: 'power2.inOut' }); }, { threshold: .45 }); io.observe(c); return () => io.disconnect(); });
 
   /* photos inside the Urdu word change like shutter clicks, and the room changes with them */
-  App.page(main => { const u = $('[data-urdu]', main); if (!u || calm) return; const l = $$('image', u), ids = u.dataset.urdu.split(','), sec = u.closest('[data-glow]'); let i = 0; const t = setInterval(() => { if (D.hidden || App.moving) return; l[i].setAttribute('opacity', 0); i = (i + 1) % l.length; l[i].setAttribute('opacity', 1); wear(sec, S.shots[ids[i]].g.split(' ')); App.relight?.(); }, 1900); return () => clearInterval(t); });
+  App.page(main => { const u = $('[data-urdu]', main); if (!u || calm) return; const l = $$('img', u), bk = $$('.abh__back img', main), ids = u.dataset.urdu.split(','), sec = u.closest('[data-glow]'); let i = 0; const t = setInterval(() => { if (D.hidden || App.moving) return; const on = (n, v) => { l[n].classList.toggle('is-on', v); bk[n].classList.toggle('is-on', v); }; on(i, false); i = (i + 1) % l.length; on(i, true); wear(sec, S.shots[ids[i]].g.split(' ')); App.relight?.(); }, 1900); return () => clearInterval(t); });
 
   /* gentle depth between overlapping photos */
-  App.page(main => { if (calm || !ST || App.touch || innerWidth < 900) return; const l = $$('.duo__b,.trio__a,.trio__c,.baby__tall,.city__pic img', main).map((x, i) => g.fromTo(x, { yPercent: i % 2 ? 5 : -4 }, { yPercent: i % 2 ? -5 : 7, ease: 'none', scrollTrigger: { trigger: x.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } })); return () => l.forEach(t => { t.scrollTrigger?.kill(); t.kill(); }); });
+  App.page(main => { if (calm || !ST || App.touch || innerWidth < 900) return; const l = $$('.trio__a,.trio__c,.city__pic img', main).map((x, i) => g.fromTo(x, { yPercent: i % 2 ? 5 : -4 }, { yPercent: i % 2 ? -5 : 7, ease: 'none', scrollTrigger: { trigger: x.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } })); return () => l.forEach(t => { t.scrollTrigger?.kill(); t.kill(); }); });
 
   /* ---------- footer lettering: comes up every time you reach it ---------- */
   D.addEventListener('app:ready', () => { const f = $('[data-foot]'); $$('.foot__word path', f).forEach((p, i) => p.style.setProperty('--i', [0, 1, 2, 2, 3, 4][i])); if (calm || !see) return; new IntersectionObserver(l => l.forEach(e => { if (e.isIntersecting && e.intersectionRatio > .25) f.classList.add('in'); else if (!e.isIntersecting) f.classList.remove('in'); }), { threshold: [0, .3] }).observe(f); });

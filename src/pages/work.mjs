@@ -12,5 +12,5 @@ export default {
 <div class="wk__bar"><div class="wk__pill"><div class="wk__sc"><div class="chips" role="group" aria-label="Filter by event">${cats.map(([k, t], i) => `<button type="button" class="chip" data-cat="${k}" aria-pressed="${!i}">${t}<sup>${count(k)}</sup></button>`).join('')}</div>${seg}</div></div></div>
 <div class="wrap"><div class="mas" data-mas>${wall.map((id, i) => shot(id, { cls: 'mas__i', sizes: '(min-width:1080px) 24vw, (min-width:640px) 32vw, 46vw', eager: i < 4 })).join('')}</div><p class="wk__none" hidden>Nothing here yet. <button type="button" class="tlink" data-showall>Show everything</button></p>
 <p class="wk__more">${ghost('https://www.instagram.com/shotwithpyaar/', 'More on Instagram', 'target="_blank" rel="noopener"')}</p></div></section>
-${closer({ look: 'flip', title: 'You could be next <i>on this wall.</i>', text: 'Tell me what you’re planning. Weddings, parties, portraits, launches: I’d love to hear it.', shot: 'lily-reach', pos: '50% 40%', alt: ['photo-or-content.html', 'Photo or content?'] })}`
+${closer({ look: 'flip', title: 'You could be next <i>on this wall.</i>', text: 'Tell me what you’re planning. Weddings, parties, portraits, launches: I’d love to hear it.', shot: 'lily-reach', pos: '50% 27%', alt: ['photo-or-content.html', 'Photo or content?'] })}`
 };

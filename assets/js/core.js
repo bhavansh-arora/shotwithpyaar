@@ -7,7 +7,8 @@
   const ruler = D.createElement('i'); ruler.setAttribute('aria-hidden', 'true'); ruler.style.cssText = 'position:fixed;top:0;left:0;width:0;height:var(--under);visibility:hidden;pointer-events:none'; D.body.append(ruler);
   const starts = [], cleans = [], under = () => ruler.offsetHeight || 80;
   const App = W.App = {
-    $, $$, calm, under, touch: matchMedia('(hover: none)').matches, lenis: null,
+    /* where the function cards stop: as far from the top as the menu itself */
+    $, $$, calm, under, pin: () => under() - (innerWidth < 760 ? 68 : 72), touch: matchMedia('(hover: none)').matches, lenis: null,
     clamp: (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp: (a, b, t) => a + (b - a) * t,
     page(fn) { starts.push(fn); },
     start() { const main = $('#main'); starts.forEach(fn => { try { const c = fn(main); if (typeof c === 'function') cleans.push(c); } catch (e) { console.error(e); } }); },
@@ -16,7 +17,7 @@
     to(y, now) { if (App.lenis && !now) App.lenis.scrollTo(y, { duration: 1 }); else { if (App.lenis) App.lenis.scrollTo(y, { immediate: true, force: true }); W.scrollTo({ top: y, behavior: now || calm ? 'instant' : 'smooth' }); } },
     /* function cards stick while the next one slides over, so their real place is added up from the stack, less the gap they keep under the menu */
     cardTop(el) { const px = (e, k) => parseFloat(getComputedStyle(e)[k]) || 0, up = el.parentElement; let y = up.getBoundingClientRect().top + W.scrollY + px(up, 'paddingTop'); for (const c of up.children) { y += px(c, 'marginTop'); if (c === el) break; y += c.offsetHeight + px(c, 'marginBottom'); } return y; },
-    toEl(el, now) { App.to(Math.max(0, el.matches('.fn') ? App.cardTop(el) - under() : el.getBoundingClientRect().top + W.scrollY), now); }
+    toEl(el, now) { App.to(Math.max(0, el.matches('.fn') ? App.cardTop(el) - under() : el.getBoundingClientRect().top + W.scrollY - (parseFloat(getComputedStyle(el).scrollMarginTop) || 0)), now); }
   };
 
   /* ---------- keyboard: a control can be focused while the next function card covers it, so its own card comes back ---------- */
@@ -121,19 +122,19 @@
     let i = -1; const set = n => { if (n === i) return; i = n; const c = `${base + i + 1} of ${ALL}`; $('.notes__k span', box).textContent = `${D.body.dataset.name}, note ${c}`; $('.notes__c', box).textContent = c; $('.notes__t', box).textContent = els[i].dataset.note; prev.disabled = !i && !before; next.textContent = base + i + 1 === ALL ? 'Finish' : 'Next'; corner(els[i]); };
     /* where to stop so the thing being explained is in view: above the note on a phone, beside it on a laptop */
     const wide = () => innerWidth >= 900, aim = el => (!wide() && ((el.dataset.see && $(el.dataset.see, el)) || $('.wrap', el))) || el;
-    const low = () => els[0].getBoundingClientRect().top + W.scrollY > innerHeight * .55, gap = () => wide() ? 54 : 30, above = el => { const o = el.dataset.over && $(el.dataset.over, el); return o && o.offsetHeight + box.offsetHeight + gap() + 20 <= innerHeight ? o : null; }, stays = () => !low() && !above(els[0]) && (wide() || !els[0].dataset.see);
+    const low = () => els[0].getBoundingClientRect().top + W.scrollY > innerHeight * .55, gap = () => wide() ? 40 : 30, above = el => { const q = el.dataset.over || (!wide() && el.dataset.overS), o = q && $(q, el); return o && o.offsetHeight + box.offsetHeight + gap() + 20 <= innerHeight ? o : null; }, stays = () => !low() && !above(els[0]) && (wide() || !els[0].dataset.see);
     const spot = el => {
       if (el === els[0] && stays()) return 0; const over = above(el); if (over) return Math.max(0, over.getBoundingClientRect().bottom + W.scrollY - innerHeight + box.offsetHeight + gap());
       const r = aim(el).getBoundingClientRect(), y = r.top + W.scrollY, room = innerHeight - (wide() ? 0 : box.offsetHeight + 24), pad = y - 20 < W.scrollY || y < innerHeight ? under() : 20; return Math.max(0, y - (r.height < room - pad ? Math.max(pad, (room - r.height) / 2) : pad));
     };
-    /* on a laptop the note takes the bottom corner where it hides the fewest words and buttons */
+    /* on a laptop the note takes the bottom corner where it hides the fewest words and buttons. If it would hide some in both, and the top right has none, it goes there */
     const corner = el => {
-      if (!wide()) { box.classList.remove('is-right'); return; } const dy = W.scrollY - spot(el), w = box.offsetWidth + 34, top = innerHeight - box.offsetHeight - 34, hit = [0, 0], add = (q, k) => { const h = Math.min(q.bottom + dy, innerHeight) - Math.max(q.top + dy, top); if (h <= 0) return; hit[0] += Math.max(0, Math.min(q.right, w) - q.left) * h * k; hit[1] += Math.max(0, q.right - Math.max(q.left, innerWidth - w)) * h * k; };
-      const t = D.createTreeWalker(el, NodeFilter.SHOW_TEXT), r = D.createRange(); for (let n; (n = t.nextNode());) { if (!n.data.trim() || !n.parentElement.checkVisibility?.()) continue; r.selectNodeContents(n); [...r.getClientRects()].forEach(q => add(q, 1)); } $$('button,input,select,.btn', el).forEach(b => add(b.getBoundingClientRect(), $('img', b) ? .03 : 1.3)); /* things to press come first, then words. Most photos are buttons too, those hardly count */ box.classList.toggle('is-right', hit[1] < hit[0]);
+      if (!wide()) { box.classList.remove('is-right', 'is-top'); return; } const dy = W.scrollY - spot(el), w = box.offsetWidth + 34, top = innerHeight - box.offsetHeight - 34, hit = [0, 0, 0], over = (q, a, b) => Math.max(0, Math.min(q.bottom + dy, b) - Math.max(q.top + dy, a)), add = (b, k, its, e) => { const s = e.closest('.rv:not(.in)') ? 30 : 0 /* still waiting to rise into place */, q = { left: b.left, right: b.right, top: b.top - s, bottom: b.bottom - s }, h = its ? over(q, top, innerHeight) : 0, x = Math.max(0, q.right - Math.max(q.left, innerWidth - w)); hit[0] += Math.max(0, Math.min(q.right, w) - q.left) * h * k; hit[1] += x * h * k; hit[2] += x * over(q, 78, 98 + box.offsetHeight) * k; };
+      const t = D.createTreeWalker(main, NodeFilter.SHOW_TEXT), r = D.createRange(); for (let n; (n = t.nextNode());) { if (!n.data.trim() || !n.parentElement.checkVisibility?.()) continue; r.selectNodeContents(n); const its = el.contains(n); [...r.getClientRects()].forEach(q => add(q, 1, its, n.parentElement)); } $$('button,input,select,.btn', main).forEach(b => add(b.getBoundingClientRect(), $('img', b) ? .03 : 1.3, el.contains(b), b)); /* things to press come first, then words. Most photos are buttons too, those hardly count */ const up = Math.min(hit[0], hit[1]) > 2400 && hit[2] < 900; box.classList.toggle('is-top', up); box.classList.toggle('is-right', up || hit[1] < hit[0]);
     };
     let hold = first ? Date.now() + 2400 : 0; set(first); /* coming back: keep the last note while the new page settles */ if (first) setTimeout(() => { hold = Date.now() + 1300; App.to(spot(els[first])); }, 700);
     /* the first note of a page can be about something below the first screen: the page glides there, unless the visitor is already moving */
-    const come = () => box.classList.remove('is-wait'); if (!first && !stays() && spot(els[0]) > 24 && W.scrollY < 7) box.classList.add('is-wait'); /* the note shows up once the page has moved, so it never sits on top of what it explains */
+    const come = () => { if (!box.classList.contains('is-wait')) return; corner(els[i]); box.classList.remove('is-wait'); }; if (!first && !stays() && spot(els[0]) > 24 && W.scrollY < 7) box.classList.add('is-wait'); /* the note shows up once the page has moved, so it never sits on top of what it explains */
     const glide = setTimeout(() => { come(); if (first || stays() || W.scrollY > 6 || i) return; const y = spot(els[0]); if (y > 24) { hold = Date.now() + 1300; App.to(y); } }, 1300), stay = () => { clearTimeout(glide); come(); }; ['touchstart', 'wheel', 'keydown'].forEach(k => addEventListener(k, stay, { once: true, passive: true }));
     const look = () => { if (Date.now() < hold) return; let n = 0; els.forEach((el, k) => { if (el.getBoundingClientRect().top < innerHeight * .55) n = k; }); set(n); }; addEventListener('scroll', look, { passive: true });
     box.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b === next && i === els.length - 1) leave(after); else if (b === prev && !i) { back = true; leave(before); } else if (b.dataset.n) { stay(); const n = App.clamp(i + +b.dataset.n, 0, els.length - 1); hold = Date.now() + 1300; set(n); App.to(spot(els[n])); } else { try { delete sessionStorage.swpNotes; } catch (x) {} on = false; end(); } });
