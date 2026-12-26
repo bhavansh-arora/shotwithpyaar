@@ -11,7 +11,7 @@ const LOOK = {
   mehndi: { as: 'r two', pics: [['mehndi-rings', '50% 42%'], ['mehndi-palms', '50% 75%']] },
   nikkah: { as: 'l pair', pics: [['nikkah-rings', '50% 27%'], ['nikkah-car', '48% 40%']] },
   rukhsati: { as: 'r', pics: [['rukhsati', '50% 34%']] },
-  walima: { as: 'l big', pics: [['walima-clouds', '50% 56%']] }
+  walima: { as: 'l big', pics: [['walima-clouds', '50% 45%']] }
 };
 const WIDE = { r: '(min-width:1000px) 48vw, 92vw', l: '(min-width:1000px) 50vw, 60vw', big: '(min-width:1000px) 60vw, 92vw' };
 const card = (f, i) => {

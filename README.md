@@ -14,7 +14,7 @@ Each photo’s two light colors are set next to it in `src/content.mjs` (`g`), p
 
 | Page | What it is for |
 | --- | --- |
-| `index.html` | Home: a turning fan of photos, the meaning of the name, the seven functions, iPhone and camera compared, client messages, the message writer |
+| `index.html` | Home, the front door: a turning fan of photos, seven doors into the site, the introduction post, then a short taste of the seven functions and the client messages |
 | `work.html` | Every photo, filtered by event and by photography or iPhone content. `work.html#photo` and `work.html#content` open with only those, handy as links in a story or a DM |
 | `weddings.html` | Baat pakki to walima, one card each, plus the planner |
 | `parties.html` | Showers, birthdays, graduations and portraits |
@@ -23,9 +23,28 @@ Each photo’s two light colors are set next to it in `src/content.mjs` (`g`), p
 | `notes.html` | Pyaar notes: client messages, word for word |
 | `about.html` | What pyaar means, the "Back to Business" letter, the gear |
 | `inquire.html` | The message writer |
-| `preview-pack.html` | What was found, what was built, what happens next. Hidden from search and from the menu |
+| `preview-pack.html` | What was found, what was built, a picture of each of the nine pages, what happens next. Hidden from search and from the menu |
 
-Add `?notes=1` to any address for a guided tour: eleven short notes on eight pages with one running count, and buttons to go on or back. The order and the count come from `tour` in `src/content.mjs`.
+### Getting around
+
+The names of all the pages are in the header at every size, and the page you are on is lit in its own color.
+
+- **Laptops:** one line.
+- **Tablets and narrow windows:** a second line under the logo.
+- **Phones:** two lines of four, lined up in columns. They fold away while you scroll, and the name of the page you are on takes the place of the logo's words. The Menu button opens the full list with pictures.
+- **Phones held sideways and very low windows:** one line, with the camera sign standing in for the logo's words.
+
+Only a window that is both under 580 px wide and under 400 px high keeps the names in the menu, because there is no room for them.
+
+Home has photo doors to seven pages, and its “Write your DM” button opens the eighth, Inquire. Work, Weddings, Parties, Brands, Photo or content?, Pyaar notes and About each end with a link to the next page, in the order of the menu. Every page has one picture that stands for it on Home, in the menu and in those links (`PIC` in `src/layout.mjs`).
+
+The names and their order come from `nav` in `src/site.json`. A third item there is a shorter name for narrow screens.
+
+On the Work page a small camera or phone sign on each picture says whether it is photography or iPhone content. With a mouse, the word appears when you point at it.
+
+The nine page pictures on the pitch page are phone-size screenshots, `assets/img/page-*.webp`. Take them again when the top of a page changes.
+
+Add `?notes=1` to any address for a guided tour: twelve short notes on eight pages with one running count, and buttons to go on or back. The order and the count come from `tour` in `src/content.mjs`.
 
 ## Where messages go
 
@@ -69,7 +88,7 @@ The preview is hidden from search. When it is approved, set `"indexable": true` 
 
 Everything comes from the public profile, story highlights and inquiry form of @shotwithpyaar. These points need a yes, a correction or a file:
 
-1. **Lines written for this site.** The page headlines, the short intros, the FAQ answers (for example, that a message does not book the date yet, and that the form works without an account), the reasons under the four booking details on the Inquire page, and the texts the planner, quiz and brief write.
+1. **Lines written for this site.** The page headlines, the short intros, the FAQ answers (for example, that a message does not book the date yet, and that the form works without an account), the reasons under the four booking details on the Inquire page, and the texts the planner, quiz and brief write. The three sentences on Home's large doors come from the pinned posts, rewritten to say “I”.
 2. **What each wedding function means.** One line each on the home page and two or three sentences each on the Weddings page, all written for this site. Please read these closely, for example manjay also being called haldi or mayoun, the Qur’an held over the bride at the rukhsati, and a shalima being a shaadi and walima in one.
 3. **Function order.** Baat pakki, dholki, manjay, mehndi, nikkah, rukhsati, walima. Families vary.
 4. **"iPhone content" and "Photography" labels.** Every frame from a reel is labeled iPhone content and every photo from a post is labeled Photography. Some may have been taken on the G7X.

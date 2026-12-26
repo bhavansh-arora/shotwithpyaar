@@ -4,11 +4,11 @@
   const D = document, W = window, R = D.documentElement, $ = (s, r = D) => r.querySelector(s), $$ = (s, r = D) => [...r.querySelectorAll(s)];
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, S = W.SWP, g = W.gsap;
   /* the space the menu needs is a sum in the stylesheet (it grows with a phone's notch), so it is measured, not read */
-  const ruler = D.createElement('i'); ruler.setAttribute('aria-hidden', 'true'); ruler.style.cssText = 'position:fixed;top:0;left:0;width:0;height:var(--under);visibility:hidden;pointer-events:none'; D.body.append(ruler);
-  const starts = [], cleans = [], under = () => ruler.offsetHeight || 80;
+  const ruler = v => { const i = D.createElement('i'); i.setAttribute('aria-hidden', 'true'); i.style.cssText = `position:fixed;top:0;left:0;width:0;height:var(${v});visibility:hidden;pointer-events:none`; D.body.append(i); return () => i.offsetHeight; };
+  const starts = [], cleans = [], under = ruler('--under'), edge = ruler('--edge');
   const App = W.App = {
     /* where the function cards stop: as far from the top as the menu itself */
-    $, $$, calm, under, pin: () => under() - (innerWidth < 760 ? 68 : 72), touch: matchMedia('(hover: none)').matches, lenis: null,
+    $, $$, calm, under, pin: edge, touch: matchMedia('(hover: none)').matches, lenis: null,
     clamp: (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp: (a, b, t) => a + (b - a) * t,
     page(fn) { starts.push(fn); },
     start() { const main = $('#main'); starts.forEach(fn => { try { const c = fn(main); if (typeof c === 'function') cleans.push(c); } catch (e) { console.error(e); } }); },
@@ -17,7 +17,8 @@
     to(y, now) { if (App.lenis && !now) App.lenis.scrollTo(y, { duration: 1 }); else { if (App.lenis) App.lenis.scrollTo(y, { immediate: true, force: true }); W.scrollTo({ top: y, behavior: now || calm ? 'instant' : 'smooth' }); } },
     /* function cards stick while the next one slides over, so their real place is added up from the stack, less the gap they keep under the menu */
     cardTop(el) { const px = (e, k) => parseFloat(getComputedStyle(e)[k]) || 0, up = el.parentElement; let y = up.getBoundingClientRect().top + W.scrollY + px(up, 'paddingTop'); for (const c of up.children) { y += px(c, 'marginTop'); if (c === el) break; y += c.offsetHeight + px(c, 'marginBottom'); } return y; },
-    toEl(el, now) { App.to(Math.max(0, el.matches('.fn') ? App.cardTop(el) - under() : el.getBoundingClientRect().top + W.scrollY - (parseFloat(getComputedStyle(el).scrollMarginTop) || 0)), now); }
+    /* the header is there when a page opens at a section, and on the way up: then the heading has to clear it */
+    toEl(el, now) { if (el.matches('.fn')) return App.to(Math.max(0, App.cardTop(el) - under()), now); const px = k => parseFloat(getComputedStyle(el)[k]) || 0, y = el.getBoundingClientRect().top + W.scrollY; App.to(Math.max(0, y - Math.max(px('scrollMarginTop'), now || y < W.scrollY ? under() + 18 - px('paddingTop') : 0)), now); }
   };
 
   /* ---------- keyboard: a control can be focused while the next function card covers it, so its own card comes back ---------- */
@@ -58,7 +59,7 @@
     App.stop(); const main = $('#main'); main.innerHTML = $('#main', d).innerHTML; D.title = d.title;
     ['meta[name=description]', 'meta[name=robots]', 'link[rel=canonical]', 'meta[property="og:title"]', 'meta[property="og:description"]', 'meta[property="og:url"]', 'script[type="application/ld+json"]'].forEach(s => { const a = $(s, D.head), b = $(s, d.head); if (a && b) a.replaceWith(D.importNode(b, true)); else if (a) a.remove(); else if (b) D.head.append(D.importNode(b, true)); });
     D.body.className = d.body.className; D.body.dataset.page = d.body.dataset.page; D.body.dataset.name = d.body.dataset.name; const f = d.body.dataset.page + '.html';
-    $$('.bar a,.menu a').forEach(a => a.getAttribute('href') === f && !a.matches('.bar__logo') ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); return true;
+    $('.bar__now').replaceWith(D.importNode($('.bar__now', d), true)); $$('.bar a,.menu a').forEach(a => a.getAttribute('href') === f && !a.matches('.bar__logo,.bar__now') ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); return true;
   }
   const keep = App.keep = () => history.replaceState({ ...history.state, y: Math.round(W.scrollY) }, '');
   function land(u, y) { const t = u.hash && D.getElementById(decodeURIComponent(u.hash.slice(1))); if (y != null) App.to(y, true); else if (t) App.toEl(t, true); else App.to(0, true); }
@@ -68,7 +69,7 @@
       if (!back) { keep(); await Promise.all([Lights.down(next), page]); } else App.glow(next[1], next[2], true);
       const html = await page; if (!put(html)) { location.href = u.href; return; }
       if (!back) history.pushState({ y: 0 }, '', u.href); Menu.shut(true); bar.classList.remove('is-up'); R.classList.add('bar-down');
-      land(u, null); App.start(); if (W.ScrollTrigger) ScrollTrigger.refresh(); land(u, y); App.entered = Date.now();
+      land(u, null); App.start(); if (W.ScrollTrigger) ScrollTrigger.refresh(); land(u, y); bar.classList.toggle('is-slim', W.scrollY > 24); App.entered = Date.now();
       D.dispatchEvent(new CustomEvent('page:in')); if (!back) await Lights.up();
       App.say(D.body.dataset.name); if (!back) $('#main').focus({ preventScroll: true });
     } catch (e) { location.href = u.href; return; } finally { R.classList.remove('is-dim'); busy = false; App.moving = false; R.classList.remove('is-moving'); dock(); /* Back was pressed while the lights were changing: catch up with the address bar */ if (late) { late = false; if (norm(location.pathname) !== cur) go(location.href, { back: true, y: history.state?.y ?? 0 }); } }
@@ -88,9 +89,11 @@
   const warm = e => { const a = e.target.closest?.('a[href]'); if (!a || a.target || calm) return; const u = new URL(a.href, location.href); if (same(u) && norm(u.pathname) !== norm(location.pathname) && /(\.html|\/)$/.test(u.pathname)) get(u.href); };
   D.addEventListener('pointerover', warm, { passive: true }); D.addEventListener('touchstart', warm, { passive: true });
 
-  /* ---------- header hides on the way down ---------- */
-  const bar = $('#bar'); let last = 0; R.classList.add('bar-down');
-  addEventListener('scroll', () => { const y = W.scrollY, d = y - last; if (Math.abs(d) < 6) return; const up = d > 0 && y > 120 && !Menu.open && !busy && !bar.contains(D.activeElement?.matches(':focus-visible') ? D.activeElement : null); bar.classList.toggle('is-up', up); R.classList.toggle('bar-down', !up); last = y; dock(); }, { passive: true });
+  /* ---------- header: hides on the way down. On phones the page names fold away with it and open again at the top of the page ---------- */
+  const bar = $('#bar'); let last = 0, held = 0; R.classList.add('bar-down');
+  /* a script moves the page and the header should stay out of it: the filter on Work keeps its place while the photos change */
+  App.tuck = () => { held = performance.now() + 400; bar.classList.add('is-up', 'is-slim'); R.classList.remove('bar-down'); };
+  addEventListener('scroll', () => { const y = W.scrollY, d = y - last; if (y <= 24) bar.classList.remove('is-slim'); if (performance.now() < held) { last = y; dock(); return; } if (Math.abs(d) < 6) return; const up = d > 0 && y > 120 && !Menu.open && !busy && !bar.contains(D.activeElement?.matches(':focus-visible') ? D.activeElement : null); bar.classList.toggle('is-up', up); if (up) bar.classList.add('is-slim'); R.classList.toggle('bar-down', !up); last = y; dock(); }, { passive: true });
 
   /* ---------- menu ---------- */
   const menu = $('#menu'), mb = $('.bar__menu'); let mt;
@@ -102,13 +105,13 @@
   mb.addEventListener('click', e => Menu.open ? Menu.shut() : Menu.show(e.detail === 0));
   menu.addEventListener('click', e => { const a = e.target.closest('.menu__link'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; $('.is-tap', menu)?.classList.remove('is-tap'); a.classList.add('is-tap'); menu.classList.add('is-going'); });
   D.addEventListener('keydown', e => { if (!Menu.open) return; if (e.key === 'Escape') { Menu.shut(); mb.focus(); } if (e.key === 'Tab') { const l = [mb, ...$$('a', menu)], i = l.indexOf(D.activeElement); e.preventDefault(); l[(i + (e.shiftKey ? -1 : 1) + l.length) % l.length].focus(); } });
-  matchMedia('(min-width:1100px)').addEventListener('change', () => Menu.shut(true));
+  matchMedia('(min-width:940px),(min-width:580px) and (min-height:481px)').addEventListener('change', () => Menu.shut(true));
 
   /* ---------- sticky phone button: comes back with the header on the way up. Hidden near the footer, on forms, during transitions ---------- */
   const dk = $('#dock'); let blocked = new Set(), dio; dk.hidden = false;
   function dock() { dk.classList.toggle('is-on', W.scrollY > innerHeight * .7 && !bar.matches('.is-up') && !blocked.size && !Menu.open && !App.moving); }
   App.dock = dock;
-  App.page(main => { blocked = new Set(); dio?.disconnect(); const pack = D.body.dataset.page === 'preview-pack', a = $('.dock__a', dk); a.href = pack ? 'index.html' : 'inquire.html'; $('.dock__t', dk).textContent = pack ? 'Open the site' : 'Write your DM'; if (D.body.dataset.page === 'inquire') blocked.add('page'); dio = new IntersectionObserver(l => { l.forEach(e => e.isIntersecting ? blocked.add(e.target) : blocked.delete(e.target)); dock(); }, { rootMargin: '0px 0px -8% 0px' }); [$('#foot'), ...$$('.hero,.acc,.fnstack,[data-dm],[data-plan],[data-brief],[data-quiz],.closer,.city', main)].forEach(el => dio.observe(el)); dock(); });
+  App.page(main => { blocked = new Set(); dio?.disconnect(); const pack = D.body.dataset.page === 'preview-pack', a = $('.dock__a', dk); a.href = pack ? 'index.html' : 'inquire.html'; $('.dock__t', dk).textContent = pack ? 'Open the site' : 'Write your DM'; if (D.body.dataset.page === 'inquire') blocked.add('page'); dio = new IntersectionObserver(l => { l.forEach(e => e.isIntersecting ? blocked.add(e.target) : blocked.delete(e.target)); dock(); }, { rootMargin: '0px 0px -8% 0px' }); [$('#foot'), ...$$('.hero,.doors,.acc,.fnstack,[data-dm],[data-plan],[data-brief],[data-quiz],.closer,.city', main)].forEach(el => dio.observe(el)); dock(); });
 
   /* ---------- ?notes=1: a caption that follows the page and explains it ---------- */
   const TOUR = W.SWP?.tour || [], ALL = TOUR.reduce((a, t) => a + t[1], 0); let back = false;
@@ -135,14 +138,14 @@
     let hold = first ? Date.now() + 2400 : 0; set(first); /* coming back: keep the last note while the new page settles */ if (first) setTimeout(() => { hold = Date.now() + 1300; App.to(spot(els[first])); }, 700);
     /* the first note of a page can be about something below the first screen: the page glides there, unless the visitor is already moving */
     const come = () => { if (!box.classList.contains('is-wait')) return; corner(els[i]); box.classList.remove('is-wait'); }; if (!first && !stays() && spot(els[0]) > 24 && W.scrollY < 7) box.classList.add('is-wait'); /* the note shows up once the page has moved, so it never sits on top of what it explains */
-    const glide = setTimeout(() => { come(); if (first || stays() || W.scrollY > 6 || i) return; const y = spot(els[0]); if (y > 24) { hold = Date.now() + 1300; App.to(y); } }, 1300), stay = () => { clearTimeout(glide); come(); }; ['touchstart', 'wheel', 'keydown'].forEach(k => addEventListener(k, stay, { once: true, passive: true }));
+    const glide = setTimeout(() => { come(); if (first || stays() || W.scrollY > 6 || i) return; const y = spot(els[0]); if (y > 24) { hold = Date.now() + 1300; App.to(y); } }, 900), stay = () => { clearTimeout(glide); come(); }; ['touchstart', 'wheel', 'keydown'].forEach(k => addEventListener(k, stay, { once: true, passive: true }));
     const look = () => { if (Date.now() < hold) return; let n = 0; els.forEach((el, k) => { if (el.getBoundingClientRect().top < innerHeight * .55) n = k; }); set(n); }; addEventListener('scroll', look, { passive: true });
     box.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b === next && i === els.length - 1) leave(after); else if (b === prev && !i) { back = true; leave(before); } else if (b.dataset.n) { stay(); const n = App.clamp(i + +b.dataset.n, 0, els.length - 1); hold = Date.now() + 1300; set(n); App.to(spot(els[n])); } else { try { delete sessionStorage.swpNotes; } catch (x) {} on = false; end(); } });
     const end = () => { stay(); removeEventListener('scroll', look); box.remove(); R.classList.remove('noting'); }; return end;
   });
 
   /* ---------- go ---------- */
-  D.addEventListener('DOMContentLoaded', () => { App.start(); D.dispatchEvent(new CustomEvent('app:ready')); const y = history.state?.y; const nav = performance.getEntriesByType?.('navigation')[0]; if (location.hash || (y && nav && nav.type !== 'navigate')) requestAnimationFrame(() => land(new URL(location.href), location.hash && !(y && nav?.type !== 'navigate') ? null : y)); });
+  D.addEventListener('DOMContentLoaded', () => { App.start(); D.dispatchEvent(new CustomEvent('app:ready')); const y = history.state?.y; const nav = performance.getEntriesByType?.('navigation')[0]; if (location.hash || (y && nav && nav.type !== 'navigate')) requestAnimationFrame(() => { land(new URL(location.href), location.hash && !(y && nav?.type !== 'navigate') ? null : y); bar.classList.toggle('is-slim', W.scrollY > 24); }); });
   addEventListener('load', () => { if (W.ScrollTrigger) ScrollTrigger.refresh(); dock(); });
   addEventListener('pageshow', e => { if (e.persisted) { R.classList.remove('is-dim', 'is-moving'); busy = false; App.moving = false; } });
 })();

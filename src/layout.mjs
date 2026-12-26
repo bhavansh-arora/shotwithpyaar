@@ -1,5 +1,5 @@
 import { word, heart, tagline, urdu } from './brand.mjs';
-import { shots } from './content.mjs';
+import { shots, notes } from './content.mjs';
 import site from './site.json' with { type: 'json' };
 
 /* ---------- small helpers used by every page ---------- */
@@ -14,8 +14,11 @@ export const VIOLET = ['#7a35b0', '#ff9ac8'];
 export const img = (id, { sizes = '(min-width:900px) 40vw, 92vw', cls = '', eager = false, alt, pos, full = '' } = {}) => `<img${cls ? ` class="${cls}"` : ''}${full ? ` data-full="${full}"` : ''} src="assets/img/${id}-l.webp" srcset="assets/img/${id}-s.webp 440w, assets/img/${id}-l.webp ${L(id)}w" sizes="${sizes}" width="${L(id)}" height="${H(id)}" alt="${esc(alt ?? shots[id].alt)}"${pos ? ` style="object-position:${pos}"` : ''}${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">`;
 export const kindName = k => k === 'photo' ? 'Photography' : 'iPhone content';
 export const tag = id => `<span class="tag tag--${shots[id].kind}">${kindName(shots[id].kind)}</span>`;
+/* a camera or a phone, for where many photos stand together. With a mouse the word comes out on hover */
+const SIGN = { photo: '<path d="M4 8h3l1.600-2.500h6.800L17 8h3a1.600 1.600 0 0 1 1.600 1.600v7.800A1.600 1.600 0 0 1 20 19H4a1.600 1.600 0 0 1-1.600-1.600V9.600A1.600 1.600 0 0 1 4 8Z"/><circle cx="12" cy="13.200" r="3.300"/>', content: '<rect x="6.800" y="2.600" width="10.400" height="18.800" rx="2.800"/><path d="M10.800 18.300h2.400"/>', filter: '<path d="M4 7.500h8.500M18.500 7.500H20M4 16.500h1.500M11.500 16.500H20"/><circle cx="15.500" cy="7.500" r="2.600"/><circle cx="8.500" cy="16.500" r="2.600"/>' };
+export const sign = (k, cls = '') => `<svg class="sign ${cls}" viewBox="0 0 24 24" aria-hidden="true">${SIGN[k]}</svg>`;
 /* A photo that opens in the viewer. as: 'plain' or 'phone' (in a phone frame, for iPhone content) */
-export const shot = (id, { cls = '', sizes, as = 'plain', label = true, eager, pos } = {}) => `<button type="button" class="shot shot--${as} ${cls}" data-shot="${id}" data-kind="${shots[id].kind}" style="--ar:${shots[id].w}/${shots[id].h};${light(id)}"><span class="shot__in">${img(id, { sizes, eager, pos })}</span>${label ? tag(id) : ''}<span class="sr">Open photo</span></button>`;
+export const shot = (id, { cls = '', sizes, as = 'plain', label = true, eager, pos } = {}) => `<button type="button" class="shot shot--${as} ${cls}" data-shot="${id}" data-kind="${shots[id].kind}" style="--ar:${shots[id].w}/${shots[id].h};${light(id)}"><span class="shot__in">${img(id, { sizes, eager, pos })}</span>${label === 'sign' ? `<span class="tag tag--sign">${sign(shots[id].kind)}<span class="tag__t">${kindName(shots[id].kind)}</span></span>` : label ? tag(id) : ''}<span class="sr">Open photo</span></button>`;
 export const heartSvg = (cls = '') => `<svg class="${cls}" viewBox="244 177 436 402" aria-hidden="true"><path d="${heart}"/></svg>`;
 export const urduSvg = (cls = '') => `<svg class="${cls}" viewBox="${urdu.box.join(' ')}" role="img" aria-label="پیار, pyaar, the Urdu word for love"><path d="${urdu.d}"/></svg>`;
 export const taglineSvg = (cls = '') => `<svg class="${cls}" viewBox="14 10 592 78" role="img" aria-label="capturing stories with pyaar"><path fill-rule="evenodd" d="${tagline}"/></svg>`;
@@ -36,11 +39,28 @@ export const bubble = (n, cls = '') => `<figure class="msg ${cls}"><blockquote>$
 export const closer = ({ title, text, href = 'inquire.html', cta = 'Write your DM', alt = ['work.html', 'See the work'], shot: id, pos = '50% 40%', shot2, pos2, look = '', go = '' }) => `<section class="closer${look ? ' closer--' + look : ''}"${lit(id)}><div class="closer__in"><div class="closer__pic" aria-hidden="true">${img(id, { sizes: '(min-width:900px) 56vw, 92vw', alt: '', pos })}</div>${shot2 ? `<div class="closer__pic closer__pic--2" aria-hidden="true">${img(shot2, { sizes: '(min-width:900px) 56vw, 92vw', alt: '', pos: pos2 })}</div>${tag(id)}${tag(shot2)}` : ''}<div class="closer__copy"><h2 class="h2" data-words>${title}</h2><p class="lead">${text}</p>${go || `<div class="row">${btn(href, cta)}${ghost(alt[0], alt[1])}</div>`}</div></div></section>`;
 
 /* ---------- the page shell ---------- */
-const NAVPIC = { 'work.html': 'sana-makeup', 'weddings.html': 'engagement-dance', 'parties.html': 'garden-laugh', 'brands.html': 'matcha', 'photo-or-content.html': 'nimrah-hands', 'notes.html': 'nikkah-car', 'about.html': 'dholki-hands', 'inquire.html': 'engagement-rings' };
+export const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 12h15M13 5.500 19.500 12 13 18.500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+/* one picture for each page, the same one everywhere: in the menu, on Home's doors and on the link to the next page. It is always something that page shows: a photo, the two halves of the same hug, a message, the word */
+const PIC = { 'index.html': ['nikkah-rings', '50% 20%'], 'work.html': ['sana-makeup', '50% 42%'], 'weddings.html': ['nimrah-cake-cut', '100% 24%'], 'parties.html': ['garden-laugh', '50% 62%'], 'brands.html': ['matcha', '50% 58%'], 'photo-or-content.html': 'duo', 'notes.html': 'says', 'about.html': 'word', 'inquire.html': ['nimrah-heart-cake', '50% 50%'] };
+const TINT = { duo: 'same-camera', says: ['#c01526', '#41b783'], word: ['#7d3aa0', '#f0a6d2'] };
+export const tint = h => light(TINT[PIC[h]] || PIC[h][0]);
+export const picture = (h, sizes, pos) => { const p = PIC[h], own = (k, html) => `<span class="pp pp--${k}" aria-hidden="true">${html}</span>`;
+  if (p === 'duo') return own(p, img('same-iphone', { sizes, alt: '' }) + img('same-camera', { sizes, alt: '' }) + heartSvg('pp__h'));
+  if (p === 'says') return own(p, notes.find(n => n.id === 'killed-it').text.slice(0, 3).map(t => `<span>${t}</span>`).join(''));
+  if (p === 'word') return own(p, urduSvg());
+  return img(p[0], { sizes, alt: '', pos: pos || p[1] }); };
+/* what each page is for, in a few words. Used where one page leads to the next */
+const ABOUT = { 'work.html': 'Every photo, sorted by event', 'weddings.html': 'Seven functions and a planner', 'parties.html': 'Showers, birthdays, graduations', 'brands.html': 'Launches, cafés and studios', 'photo-or-content.html': 'Compare both, then take the quiz', 'notes.html': 'What clients say, word for word', 'about.html': 'What pyaar means', 'inquire.html': 'Fill in the blanks, send your DM' };
 export function layout(p, site, v) {
   const url = site.url + '/' + (p.file === 'index.html' ? '' : p.file), title = p.title.includes('Shot with Pyaar') ? p.title : `${p.title} | Shot with Pyaar`, hide = p.hidden || !site.indexable, [, g1, g2] = site.pages[p.file];
-  const here = h => h === p.file ? ' aria-current="page"' : '', nav = cls => site.nav.map(([h, t]) => `<a class="${cls}" href="${h}"${here(h)}>${t}</a>`).join('');
-  const row = ([h, t]) => `<a class="menu__link" href="${h}"${here(h)} style="${light(NAVPIC[h])}"><span class="menu__t">${t}</span><span class="menu__pic" aria-hidden="true"><img src="assets/img/${NAVPIC[h]}-s.webp" width="${L(NAVPIC[h])}" height="${H(NAVPIC[h])}" alt="" loading="lazy" decoding="async"></span></a>`;
+  const here = h => h === p.file ? ' aria-current="page"' : '', nav = cls => site.nav.map(([h, t]) => `<a class="${cls}" href="${h}"${here(h)}>${t}</a>`).join(''), own = h => ` style="--lit:${site.pages[h][2]}"`;
+  /* the names in the header. A page can have a shorter name there for when the window is narrow (third in the list in site.json). On phones they stand in four columns; the sixth and seventh name swap places there, so the two longest share a column. The page you are on is said once more (.bar__now) for when the names are folded away */
+  const names = [['index.html', 'Home'], ...site.nav].map(([h, t, s], i) => `<a class="bar__link" href="${h}"${here(h)}${own(h)}>${s ? `<span class="bar__l">${t}</span><span class="bar__s">${s}</span>` : t}</a>`).join(''), mine = [['index.html', 'Home'], ...site.nav].find(([h]) => h === p.file);
+  const now = mine ? `<a class="bar__now" href="${mine[0]}"${own(mine[0])} tabindex="-1" aria-hidden="true">${mine[2] || mine[1]}</a>` : '<a class="bar__now" hidden></a>';
+  const row = ([h, t]) => `<a class="menu__link" href="${h}"${here(h)} style="${tint(h)}"><span class="menu__t">${t}</span><span class="menu__pic" aria-hidden="true">${picture(h, '90px')}</span></a>`;
+  /* the pages in the order of the menu: each one ends with the way to the next */
+  const order = [...site.nav, ['inquire.html', 'Inquire']], at = order.findIndex(([h]) => h === p.file), [nh, nt] = (at >= 0 && order[at + 1]) || [];
+  const next = nh ? `\n<a class="next" href="${nh}" style="${tint(nh)}"><span class="next__pic" aria-hidden="true">${picture(nh, '(min-width:900px) 17vw, 28vw')}</span><span class="next__c"><span class="next__k">Next page</span><span class="next__n">${nt}</span></span><span class="next__p">${ABOUT[nh]}</span><span class="go" aria-hidden="true">${arrow}</span></a>` : '';
   const schema = [{ '@context': 'https://schema.org', '@type': 'ProfessionalService', name: 'Shot with Pyaar', url: site.url + '/', image: site.url + '/assets/og.jpg', description: 'Photography and content creation for weddings, events and brands in Chicago and Texas.', areaServed: ['Chicago, IL', 'Texas'], sameAs: [site.instagram, site.threads], knowsLanguage: ['en', 'ur'] }, ...(p.schema || [])];
   const base = p.file === '404.html' ? '<base href="/">' : '';
   return `<!doctype html>
@@ -62,10 +82,10 @@ ${p.preload ? `<link rel="preload" as="image" href="assets/img/${p.preload}-l.we
 <body class="${p.theme || ''}" data-page="${p.file.replace('.html', '')}" data-name="${esc(p.name || p.title)}">
 <a class="skip" href="#main">Skip to the content</a>
 <div class="amb" id="amb" aria-hidden="true" style="--g1:${g1};--g2:${g2}"><i class="is-on"></i><i></i><i></i></div>
-<header class="bar" id="bar"><div class="bar__in"><a class="bar__logo" href="index.html" aria-label="Shot with Pyaar, home">${mark('bar__mark')}<span class="bar__word">Shot with Pyaar</span></a><nav class="bar__nav" aria-label="Main">${nav('bar__link')}</nav><a class="bar__cta" href="inquire.html"${here('inquire.html')}>Inquire</a><button class="bar__menu" type="button" aria-expanded="false" aria-controls="menu"><span class="bar__menu-t sr">Menu</span><span class="bar__menu-i" aria-hidden="true"></span></button></div></header>
-<div class="menu" id="menu" hidden><nav class="menu__nav" aria-label="Menu">${[...site.nav, ['inquire.html', 'Inquire']].map(row).join('')}</nav><p class="menu__foot"><a href="${site.instagram}" target="_blank" rel="noopener">Instagram</a><a href="${site.threads}" target="_blank" rel="noopener">Threads</a><span>Chicago + Texas</span></p></div>
+<header class="bar" id="bar"><div class="bar__in">${now}<a class="bar__logo" href="index.html" aria-label="Shot with Pyaar, home">${mark('bar__mark')}<span class="bar__word">Shot with Pyaar</span></a><nav class="bar__nav" aria-label="Main"><div class="bar__row">${names}</div></nav><a class="bar__cta" href="inquire.html"${here('inquire.html')}${own('inquire.html')}>Inquire</a><button class="bar__menu" type="button" aria-expanded="false" aria-controls="menu"><span class="bar__menu-t">Menu</span></button></div></header>
+<div class="menu" id="menu" hidden><nav class="menu__nav" aria-label="Menu">${[['index.html', 'Home'], ...site.nav, ['inquire.html', 'Inquire']].map(row).join('')}</nav><p class="menu__foot"><a href="${site.instagram}" target="_blank" rel="noopener">Instagram</a><a href="${site.threads}" target="_blank" rel="noopener">Threads</a><span>Chicago + Texas</span></p></div>
 <main id="main" tabindex="-1">
-${p.body}
+${p.body}${next}
 </main>
 <footer class="foot" id="foot"><div class="wrap foot__top"><p class="foot__line">Photography and content creation for weddings, events and brands. <b>Chicago + Texas.</b></p><nav class="foot__nav" aria-label="Footer">${nav('foot__link')}<a class="foot__link" href="inquire.html">Inquire</a></nav><div class="foot__out"><a class="foot__link" href="${site.dm}" target="_blank" rel="noopener">Send a DM</a><a class="foot__link" href="${site.instagram}" target="_blank" rel="noopener">Instagram</a><a class="foot__link" href="${site.threads}" target="_blank" rel="noopener">Threads</a><a class="foot__link" href="${site.form}" target="_blank" rel="noopener">Inquiry form</a></div></div><div class="foot__mark" data-foot>${wordmark('foot__word')}</div><p class="wrap foot__end"><span>© ${new Date().getFullYear()} Shot with Pyaar</span><span>${taglineSvg('foot__tag')}</span></p></footer>
 <div class="dock" id="dock" hidden><a class="dock__a" href="inquire.html"><span class="dock__t">Write your DM</span><span class="dock__n" hidden></span></a></div>

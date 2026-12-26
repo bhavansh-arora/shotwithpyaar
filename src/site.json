@@ -9,10 +9,10 @@
   "nav": [
     ["work.html", "Work"],
     ["weddings.html", "Weddings"],
-    ["parties.html", "Parties & portraits"],
+    ["parties.html", "Parties & portraits", "Parties"],
     ["brands.html", "Brands"],
     ["photo-or-content.html", "Photo or content?"],
-    ["notes.html", "Pyaar notes"],
+    ["notes.html", "Pyaar notes", "Notes"],
     ["about.html", "About"]
   ],
   "pages": {
