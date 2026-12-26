@@ -56,7 +56,7 @@ export const functions = [
   { id: 'mehndi', name: 'Mehndi', plain: 'the henna night', what: 'Henna, color and choreography somebody rehearsed for weeks.', tell: 'Henna that takes hours and dances that took weeks. Marigolds, mirror work, and at least one uncle who steals the show.', say: 'Some of my favorite close up shots from Maryam’s mehndi night 😍', shot: 'mehndi-palms', bg: '#f0488f', wide: '50% 72%' },
   { id: 'nikkah', name: 'Nikkah', plain: 'the marriage', what: 'The contract, the duas, and the “qubool hai” that makes it official.', tell: 'The quiet one. The contract, the duas, three “qubool hai”s, and the look right after.', say: 'Mosque nikkahs are so special 🥹', credit: 'Ifrah &amp; Amaan’s photos and video by <span class="nb"><a href="https://www.instagram.com/baqarzaidiphotography/" target="_blank" rel="noopener">@baqarzaidiphotography</a>.</span> <span class="nb">Content by me.</span>', shot: 'nikkah-rings', bg: '#d8315f', wide: '50% 26%' },
   { id: 'rukhsati', name: 'Rukhsati', plain: 'the goodbye', what: 'The bride leaves with her husband, and there isn’t a dry eye left.', tell: 'The goodbye at the car. A Qur’an held over her head, one last hug from her dad, and phones up everywhere.', say: 'it’s that bittersweet moment of a bride leaving the home she grew up in.', shot: 'rukhsati', bg: '#f09a38', wide: '50% 34%' },
-  { id: 'walima', name: 'Walima', plain: 'the reception', what: 'The couple’s first party as a married couple.', tell: 'The groom’s side hosts, and the couple finally gets to eat. Hold it together with the shaadi and it’s a shalima.', say: 'that’s the look of love, the look of ‘we did it.’', shot: 'walima-clouds', bg: '#8fa9ee', wide: '50% 56%' }
+  { id: 'walima', name: 'Walima', plain: 'the reception', what: 'Their first party as a married couple.', tell: 'The groom’s side hosts, and the couple finally gets to eat. Hold it together with the shaadi and it’s a shalima.', say: 'that’s the look of love, the look of ‘we did it.’', shot: 'walima-clouds', bg: '#8fa9ee', wide: '50% 56%' }
 ];
 
 // "pyaar notes": real messages from their story highlight, word for word. 'said' is the client's own caption on the story.
@@ -88,7 +88,7 @@ export const versus = {
 export const tour = ['index', 'weddings', 'photo-or-content', 'work', 'brands', 'about', 'notes', 'inquire'];
 
 export const faqs = {
-  delivery: ['When will I get everything?', 'Content is made for socials and delivered next day. Photos are edited first, so ask me for the timeline when you inquire and I’ll give you a date for your event.'],
+  delivery: ['When will I get everything?', 'Content is made for socials and delivered next day. Photos are edited first, so ask me for the timeline when you inquire and I’ll tell you when yours will be ready.'],
   both: ['Can you do photography and content on the same day?', 'Yes, I do both: 4K iPhone and G7X content for the real time moments, and professional camera shots for the ones that go on the wall.'],
   vendor: ['I already have a photographer. Can I book you just for content?', 'Yes. Ifrah & Amaan had their own photo and video team, and I was there for the reels, TikToks and behind the scenes.'],
   where: ['Where do you work?', 'Chicago and Texas. Tell me your city when you inquire.'],

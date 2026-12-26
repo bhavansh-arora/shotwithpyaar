@@ -13,16 +13,16 @@
   --ease:cubic-bezier(.22,.8,.2,1);
 }
 @media (min-width:760px){:root{--bar:60px;--edge:calc(16px + var(--sat));--air:12px}}
-/* the page names are always in the header: beside the brand from 940 pixels, on a line of their own below that (--names). On phones they take two lines that fold away on the way down (--fold).
-   --under: where things stop under the header. --first: where a first screen starts */
-:root{--names:0px;--fold:0px;--under:calc(var(--edge) + var(--bar) + var(--names) + var(--air));--first:calc(var(--under) + var(--fold))}
-@media (min-width:580px) and (max-width:939.98px) and (min-height:481px),(min-width:580px) and (max-width:659.98px){:root{--names:45px}}
+/* the page names are always in the header: beside the brand from 940 pixels, on a line of their own below that (--names). On phones they take two lines that fold away once you scroll (--fold).
+   --under: where things stop under the header at the top of a page. --first: where a first screen starts. --slim: where things stop under the header once the page has moved: tablets keep only the line of names then */
+:root{--names:0px;--fold:0px;--under:calc(var(--edge) + var(--bar) + var(--names) + var(--air));--first:calc(var(--under) + var(--fold));--slim:var(--under)}
+@media (min-width:580px) and (max-width:939.98px) and (min-height:481px),(min-width:580px) and (max-width:659.98px){:root{--names:45px;--slim:calc(var(--edge) + 48px + var(--air))}}
 @media (max-width:579.98px) and (min-height:400px){:root{--fold:81px}}
 
 /* ---------- 2 base ---------- */
 *,*::before,*::after{box-sizing:border-box}
 *{margin:0}
-html{background:var(--bg);color:var(--fg);color-scheme:dark;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:calc(var(--under) + 8px);scroll-padding-bottom:24px}
+html{background:var(--bg);color:var(--fg);color-scheme:dark;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:calc(var(--slim) + 8px);scroll-padding-bottom:24px}
 body{font:450 17px/1.5 'Inter Tight',system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:-.008em;overflow-x:clip;min-height:100vh}
 img,svg,video{display:block;max-width:100%}
 img,video{height:auto}
@@ -142,11 +142,11 @@ main:focus,section:focus,[tabindex="-1"]:focus{outline:0}
 .bar__l{display:none}
 @media (hover:hover){.bar__link:not([aria-current]):hover{color:#fff}.bar__link:not([aria-current]):hover::before{background:rgba(255,255,255,.12)}.bar__cta:not([aria-current]):hover{background:color-mix(in oklab,var(--g2) 40%,#fff)}}
 @media (max-width:355px){.bar__cta{display:none}}
-/* phones: two lines of four names, in columns. They fold away once you scroll and open again at the top. While they are folded, the name of the page you are on takes the place of the brand name; a tap on it goes back up */
+/* phones: two lines of four names, each spread from edge to edge. They fold away once you scroll and open again at the top. While they are folded, the name of the page you are on takes the place of the brand name; a tap on it goes back up */
 @media (max-width:579.98px){
   .bar__nav{height:var(--fold);clip-path:inset(-16px -16px 0);transition:height .42s var(--ease),opacity .3s ease}
-  .bar__row{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;justify-items:start;padding-inline:1px;margin-top:-5px}
-  .bar__link:nth-child(6){grid-area:2/3}.bar__link:nth-child(7){grid-area:2/2}
+  .bar__row{flex-wrap:wrap;padding-inline:1px;margin-top:-5px}
+  .bar__row::after{content:"";flex:0 0 100%;order:1}.bar__link:nth-child(n+5){order:2}
   .bar__link{margin-bottom:-4px;min-width:44px;justify-content:center;padding-inline:clamp(5px,calc(5.5px + (100vw - 320px)*.07),10.5px);font-size:clamp(13.6px,4vw,15.5px)}
   .bar__now{position:relative;isolation:isolate;z-index:1;grid-area:1/1;justify-self:start;display:flex;align-items:center;height:44px;margin-left:48px;padding-inline:clamp(8px,calc(8px + (100vw - 360px)*.1),12px);color:#140b14;font-weight:600;font-size:clamp(13.6px,4vw,15.5px);letter-spacing:-.016em;opacity:0;visibility:hidden;transform:translateY(9px);transition:opacity .22s ease,transform .42s var(--ease),visibility 0s .42s}
   .bar__now::before{content:"";position:absolute;z-index:-1;inset:5.5px 0;border-radius:99px;background:var(--lit);box-shadow:0 0 26px -5px var(--lit)}
@@ -161,7 +161,11 @@ main:focus,section:focus,[tabindex="-1"]:focus{outline:0}
 /* tablets and narrow windows: one line of names under the brand, always there */
 @media (min-width:580px) and (max-width:939.98px) and (min-height:481px),(min-width:580px) and (max-width:659.98px){
   .bar__in{grid-template-columns:minmax(0,1fr) auto;padding-bottom:2px}.bar__menu{display:none}
-  .bar__nav{height:var(--names);margin-top:-2px}
+  .bar__nav{height:var(--names);margin-top:-2px;transition:margin .42s var(--ease)}
+  /* once you scroll only the names stay */
+  .bar__logo,.bar__cta{transition:height .42s var(--ease),opacity .3s ease,background-color .3s}
+  .is-slim .bar__logo,.is-slim .bar__cta{height:0;opacity:0;visibility:hidden;transition:height .42s var(--ease),opacity .18s ease,visibility 0s .42s}
+  .is-slim .bar__nav{margin-top:-1px}
   .bar__link{padding-inline:clamp(8px,1.35vw,13px);font-size:clamp(14.600px,2.49vw,16.500px)}
 }
 /* a phone on its side, or a very low window: everything on one line, the camera stands in for the brand name */
@@ -798,15 +802,16 @@ main:focus,section:focus,[tabindex="-1"]:focus{outline:0}
 }
 /* weddings: the function cards. Each function has its own arrangement of photos and words */
 .fnstack{padding-top:var(--sec)}
-.fn{--h:clamp(470px,min(47vw,calc(100vh - 56px)),800px);position:sticky;top:var(--st,calc(14px + var(--sat)));padding:0 max(clamp(10px,1.4vw,22px),var(--sal),var(--sar)) 14px}
-@supports (height:1svh){.fn{--h:clamp(470px,min(47vw,calc(100svh - 56px)),800px)}}
+.fn{--h:clamp(470px,min(47vw,calc(100vh - var(--slim) - 28px)),800px);position:sticky;top:var(--st,var(--slim));padding:0 max(clamp(10px,1.4vw,22px),var(--sal),var(--sar)) 14px}
+@supports (height:1svh){.fn{--h:clamp(470px,min(47vw,calc(100svh - var(--slim) - 28px)),800px)}}
+@media (max-height:480px){.fn{--h:clamp(470px,min(47vw,calc(100vh - 56px)),800px);top:var(--st,calc(14px + var(--sat)))}}
 /* each card rests on its own for a moment before the next one slides over it */
 .fn + .fn{margin-top:clamp(36px,7vh,72px)}
 /* short phones: the card fills the screen, so it holds a little longer and its button stays in reach */
 @media (max-width:759px) and (max-height:740px){.fn + .fn{margin-top:19vh;margin-top:19svh}}
 .fn__in{position:relative;display:grid;overflow:hidden;isolation:isolate;border-radius:var(--rl);border:1px solid var(--line);max-width:1640px;margin-inline:auto;transform-origin:50% 0;background:radial-gradient(120% 110% at 10% 104%,color-mix(in oklab,var(--g1) 66%,transparent),color-mix(in oklab,var(--g1) 32%,transparent) 48%,transparent 92%),radial-gradient(70% 80% at 100% 0,color-mix(in oklab,var(--g2) 24%,transparent),transparent 90%),color-mix(in oklab,var(--g1) 24%,#0d0910)}
 .fn__k{position:absolute;inset:0;z-index:5;background:var(--bg);opacity:0;pointer-events:none}
-.fn__pics{position:relative;display:grid;grid-template-rows:minmax(0,1fr);gap:clamp(7px,.7vw,12px);height:clamp(212px,39vh,430px);height:clamp(212px,39svh,430px);padding:clamp(8px,.8vw,12px) clamp(8px,.8vw,12px) 0}
+.fn__pics{position:relative;display:grid;grid-template-rows:minmax(0,1fr);gap:clamp(7px,.7vw,12px);height:clamp(196px,calc(39vh - 15px),430px);height:clamp(196px,calc(39svh - 15px),430px);padding:clamp(8px,.8vw,12px) clamp(8px,.8vw,12px) 0}
 .fn__pics .shot{height:100%;min-width:0;border-radius:calc(var(--rl) - 9px)}
 .fn__pics .shot__in{aspect-ratio:auto;height:100%}
 .fn--mosaic .fn__pics{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr))}
@@ -851,8 +856,8 @@ main:focus,section:focus,[tabindex="-1"]:focus{outline:0}
   .fn--big .fn__in{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
   .fn--big .fn__say,.fn--big .fn__say p{font-size:clamp(26px,min(3.5vw,6.2vh),60px);line-height:1.08}
 }
-/* the header comes back on the way up: a card that stands still at the top moves down below it, as far as it fits (--sd, set in motion.js) */
-.fn{transition:top .5s var(--ease)}.bar-down .fn{top:calc(var(--st,calc(14px + var(--sat))) + var(--sd,0px))}
+/* low windows, where the header comes back on the way up: a card that stands still at the top moves down below it, as far as it fits (--sd, set in motion.js. It is 0 where the header stays) */
+.fn{transition:top .5s var(--ease)}.bar-down .fn{top:calc(var(--st,var(--slim)) + var(--sd,0px))}
 .no-js .fn,.calm .fn{position:relative;top:0}
 .no-js .fn + .fn,.calm .fn + .fn{margin-top:0}
 
@@ -985,18 +990,18 @@ main:focus,section:focus,[tabindex="-1"]:focus{outline:0}
 @media (min-width:760px){.wkh .h1--xl{font-size:clamp(58px,min(9.2vw,14vh),164px);font-size:clamp(58px,min(9.2vw,14svh),164px)}}
 @media (min-width:1000px){.wkh br{display:none}.wkh .h1--xl{white-space:nowrap;font-size:clamp(60px,min(8.5vw,16vh),144px);font-size:clamp(60px,min(8.5vw,16svh),144px)}}
 .wk{position:relative}
-.wk__bar{position:sticky;z-index:20;top:calc(12px + var(--sat));padding-inline:clamp(10px,1.4vw,22px);margin-bottom:var(--s3);display:flex;justify-content:center;transition:top .5s var(--ease)}
+.wk__bar{position:sticky;z-index:20;top:calc(var(--slim) - 2px);padding-inline:clamp(10px,1.4vw,22px);margin-bottom:var(--s3);display:flex;justify-content:center;transition:top .5s var(--ease)}
 @media (max-width:759px){.wk__bar{padding-inline:var(--p)}}
-/* on the way up the header comes back with the page names, so the filter makes room for it */
-.bar-down .wk__bar{top:-90px}
-@media (min-width:940px){.bar-down .wk__bar{top:var(--under)}}
-.wk__pill{max-width:100%;overflow:hidden;padding:6px;border-radius:99px;border:1px solid var(--line);background:rgba(17,11,19,.8);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6)}
+/* low windows: the header hides on the way down and the filter takes its place. On the way up it makes room again */
+@media (max-height:480px){.wk__bar{top:calc(12px + var(--sat))}.bar-down .wk__bar{top:-90px}}
+@media (max-height:480px) and (min-width:940px){.bar-down .wk__bar{top:var(--under)}}
+.wk__pill{max-width:100%;overflow:hidden;padding:3px;border-radius:99px;border:1px solid var(--line);background:rgba(17,11,19,.8);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6)}
 .wk__sc{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;border-radius:99px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--a,0px),#000 calc(100% - var(--z,0px)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--a,0px),#000 calc(100% - var(--z,0px)),transparent)}
 .wk__sc::-webkit-scrollbar{display:none}
 
 .wk__pill .chips{flex-wrap:nowrap;gap:2px}
 .wk__pill :focus-visible,.wk__kinds :focus-visible{outline-offset:-4px;border-radius:99px}
-.wk__pill .chip,.seg__b{flex:none;min-height:46px;padding:6px 16px;border:0;border-radius:99px;background:none;font-weight:500;font-size:16px;white-space:nowrap;transition:background-color .25s,color .25s}
+.wk__pill .chip,.seg__b{flex:none;min-height:44px;padding:5px 16px;border:0;border-radius:99px;background:none;font-weight:500;font-size:16px;white-space:nowrap;transition:background-color .25s,color .25s}
 /* phones: all five fit, so none of them hides past the edge */
 @media (max-width:759px){.wk__pill{width:100%}.wk__pill .chips{flex:1 1 auto}.wk__pill .chip{flex:1 1 auto;justify-content:center;text-align:center}}
 @media (max-width:579.98px){.wk__pill .chip{min-width:44px;padding-inline:3px;font-size:clamp(13.5px,3.75vw,16px)}.wk__pill sup{display:none}.wk__f{width:18px;height:18px;margin:0 0 0 7px}}

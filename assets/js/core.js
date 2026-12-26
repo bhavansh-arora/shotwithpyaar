@@ -5,10 +5,12 @@
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, S = W.SWP, g = W.gsap;
   /* the space the menu needs is a sum in the stylesheet (it grows with a phone's notch), so it is measured, not read */
   const ruler = v => { const i = D.createElement('i'); i.setAttribute('aria-hidden', 'true'); i.style.cssText = `position:fixed;top:0;left:0;width:0;height:var(${v});visibility:hidden;pointer-events:none`; D.body.append(i); return () => i.offsetHeight; };
-  const starts = [], cleans = [], under = ruler('--under'), edge = ruler('--edge');
+  const starts = [], cleans = [], under = ruler('--slim'), edge = ruler('--edge');
+  /* the header stays on screen, so the page names are never out of reach. Only in very low windows, like a phone on its side, it makes room on the way down */
+  const tall = matchMedia('(min-height:481px)');
   const App = W.App = {
-    /* where the function cards stop: as far from the top as the menu itself */
-    $, $$, calm, under, pin: edge, touch: matchMedia('(hover: none)').matches, lenis: null,
+    /* pin: where things that stand still while the page moves stop. Under the header where it stays, else as far from the top as the header itself */
+    $, $$, calm, under, pin: () => tall.matches ? under() : edge(), touch: matchMedia('(hover: none)').matches, lenis: null,
     clamp: (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp: (a, b, t) => a + (b - a) * t,
     page(fn) { starts.push(fn); },
     start() { const main = $('#main'); starts.forEach(fn => { try { const c = fn(main); if (typeof c === 'function') cleans.push(c); } catch (e) { console.error(e); } }); },
@@ -17,8 +19,8 @@
     to(y, now) { if (App.lenis && !now) App.lenis.scrollTo(y, { duration: 1 }); else { if (App.lenis) App.lenis.scrollTo(y, { immediate: true, force: true }); W.scrollTo({ top: y, behavior: now || calm ? 'instant' : 'smooth' }); } },
     /* function cards stick while the next one slides over, so their real place is added up from the stack, less the gap they keep under the menu */
     cardTop(el) { const px = (e, k) => parseFloat(getComputedStyle(e)[k]) || 0, up = el.parentElement; let y = up.getBoundingClientRect().top + W.scrollY + px(up, 'paddingTop'); for (const c of up.children) { y += px(c, 'marginTop'); if (c === el) break; y += c.offsetHeight + px(c, 'marginBottom'); } return y; },
-    /* the header is there when a page opens at a section, and on the way up: then the heading has to clear it */
-    toEl(el, now) { if (el.matches('.fn')) return App.to(Math.max(0, App.cardTop(el) - under()), now); const px = k => parseFloat(getComputedStyle(el)[k]) || 0, y = el.getBoundingClientRect().top + W.scrollY; App.to(Math.max(0, y - Math.max(px('scrollMarginTop'), now || y < W.scrollY ? under() + 18 - px('paddingTop') : 0)), now); }
+    /* a heading has to clear the header. In low windows it is only there when a page opens at a section, and on the way up */
+    toEl(el, now) { if (el.matches('.fn')) return App.to(Math.max(0, App.cardTop(el) - under()), now); const px = k => parseFloat(getComputedStyle(el)[k]) || 0, y = el.getBoundingClientRect().top + W.scrollY; App.to(Math.max(0, y - Math.max(px('scrollMarginTop'), now || tall.matches || y < W.scrollY ? under() + 18 - px('paddingTop') : 0)), now); }
   };
 
   /* ---------- keyboard: a control can be focused while the next function card covers it, so its own card comes back ---------- */
@@ -68,7 +70,7 @@
     try {
       if (!back) { keep(); await Promise.all([Lights.down(next), page]); } else App.glow(next[1], next[2], true);
       const html = await page; if (!put(html)) { location.href = u.href; return; }
-      if (!back) history.pushState({ y: 0 }, '', u.href); Menu.shut(true); bar.classList.remove('is-up'); R.classList.add('bar-down');
+      if (!back) history.pushState({ y: 0 }, '', u.href); Menu.shut(true); heading(false);
       land(u, null); App.start(); if (W.ScrollTrigger) ScrollTrigger.refresh(); land(u, y); bar.classList.toggle('is-slim', W.scrollY > 24); App.entered = Date.now();
       D.dispatchEvent(new CustomEvent('page:in')); if (!back) await Lights.up();
       App.say(D.body.dataset.name); if (!back) $('#main').focus({ preventScroll: true });
@@ -89,11 +91,12 @@
   const warm = e => { const a = e.target.closest?.('a[href]'); if (!a || a.target || calm) return; const u = new URL(a.href, location.href); if (same(u) && norm(u.pathname) !== norm(location.pathname) && /(\.html|\/)$/.test(u.pathname)) get(u.href); };
   D.addEventListener('pointerover', warm, { passive: true }); D.addEventListener('touchstart', warm, { passive: true });
 
-  /* ---------- header: hides on the way down. On phones the page names fold away with it and open again at the top of the page ---------- */
-  const bar = $('#bar'); let last = 0, held = 0; R.classList.add('bar-down');
+  /* ---------- header: always there. Past the top of the page it folds down to one line: on phones the name of this page and the menu button, on tablets all the page names. In low windows it hides on the way down ---------- */
+  const bar = $('#bar'); let last = 0, held = 0, down = false; R.classList.add('bar-down');
+  const heading = v => { down = v; const hide = v && !tall.matches; bar.classList.toggle('is-up', hide); R.classList.toggle('bar-down', !hide); }; tall.addEventListener('change', () => heading(down));
   /* a script moves the page and the header should stay out of it: the filter on Work keeps its place while the photos change */
-  App.tuck = () => { held = performance.now() + 400; bar.classList.add('is-up', 'is-slim'); R.classList.remove('bar-down'); };
-  addEventListener('scroll', () => { const y = W.scrollY, d = y - last; if (y <= 24) bar.classList.remove('is-slim'); if (performance.now() < held) { last = y; dock(); return; } if (Math.abs(d) < 6) return; const up = d > 0 && y > 120 && !Menu.open && !busy && !bar.contains(D.activeElement?.matches(':focus-visible') ? D.activeElement : null); bar.classList.toggle('is-up', up); if (up) bar.classList.add('is-slim'); R.classList.toggle('bar-down', !up); last = y; dock(); }, { passive: true });
+  App.tuck = () => { held = performance.now() + 400; bar.classList.add('is-slim'); heading(true); };
+  addEventListener('scroll', () => { const y = W.scrollY, d = y - last; if (y <= 24) bar.classList.remove('is-slim'); if (performance.now() < held) { last = y; dock(); return; } if (Math.abs(d) < 6) return; const go = d > 0 && y > 120 && !Menu.open && !busy && !bar.contains(D.activeElement?.matches(':focus-visible') ? D.activeElement : null); heading(go); if (go) bar.classList.add('is-slim'); last = y; dock(); }, { passive: true });
 
   /* ---------- menu ---------- */
   const menu = $('#menu'), mb = $('.bar__menu'); let mt;
@@ -107,9 +110,9 @@
   D.addEventListener('keydown', e => { if (!Menu.open) return; if (e.key === 'Escape') { Menu.shut(); mb.focus(); } if (e.key === 'Tab') { const l = [mb, ...$$('a', menu)], i = l.indexOf(D.activeElement); e.preventDefault(); l[(i + (e.shiftKey ? -1 : 1) + l.length) % l.length].focus(); } });
   matchMedia('(min-width:940px),(min-width:580px) and (min-height:481px)').addEventListener('change', () => Menu.shut(true));
 
-  /* ---------- sticky phone button: comes back with the header on the way up. Hidden near the footer, on forms, during transitions ---------- */
+  /* ---------- sticky phone button: comes on the way up. Hidden near the footer, on forms, during transitions ---------- */
   const dk = $('#dock'); let blocked = new Set(), dio; dk.hidden = false;
-  function dock() { dk.classList.toggle('is-on', W.scrollY > innerHeight * .7 && !bar.matches('.is-up') && !blocked.size && !Menu.open && !App.moving); }
+  function dock() { dk.classList.toggle('is-on', W.scrollY > innerHeight * .7 && !down && !blocked.size && !Menu.open && !App.moving); }
   App.dock = dock;
   App.page(main => { blocked = new Set(); dio?.disconnect(); const pack = D.body.dataset.page === 'preview-pack', a = $('.dock__a', dk); a.href = pack ? 'index.html' : 'inquire.html'; $('.dock__t', dk).textContent = pack ? 'Open the site' : 'Write your DM'; if (D.body.dataset.page === 'inquire') blocked.add('page'); dio = new IntersectionObserver(l => { l.forEach(e => e.isIntersecting ? blocked.add(e.target) : blocked.delete(e.target)); dock(); }, { rootMargin: '0px 0px -8% 0px' }); [$('#foot'), ...$$('.hero,.doors,.acc,.fnstack,[data-dm],[data-plan],[data-brief],[data-quiz],.closer,.city', main)].forEach(el => dio.observe(el)); dock(); });
 

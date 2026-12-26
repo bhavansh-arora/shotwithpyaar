@@ -31,7 +31,8 @@ The names of all the pages are in the header at every size, and the page you are
 
 - **Laptops:** one line.
 - **Tablets and narrow windows:** a second line under the logo.
-- **Phones:** two lines of four, lined up in columns. They fold away while you scroll, and the name of the page you are on takes the place of the logo's words. The Menu button opens the full list with pictures.
+- **While scrolling:** the header stays on screen. Tablets keep only the line of names. Only a phone on its side hides it on the way down.
+- **Phones:** two lines of four. They fold away once you scroll, and the name of the page you are on takes the place of the logo's words. The Menu button opens the full list with pictures.
 - **Phones held sideways and very low windows:** one line, with the camera sign standing in for the logo's words.
 
 Only a window that is both under 580 px wide and under 400 px high keeps the names in the menu, because there is no room for them.
