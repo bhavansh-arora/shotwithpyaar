@@ -1,0 +1,31 @@
+{
+  "name": "Shot with Pyaar",
+  "url": "https://shotwithpyaar.codebunny.net",
+  "indexable": false,
+  "instagram": "https://www.instagram.com/shotwithpyaar/",
+  "dm": "https://ig.me/m/shotwithpyaar",
+  "threads": "https://www.threads.net/@shotwithpyaar",
+  "form": "https://form.jotform.com/251407975089165",
+  "nav": [
+    ["work.html", "Work"],
+    ["weddings.html", "Weddings"],
+    ["parties.html", "Parties & portraits"],
+    ["brands.html", "Brands"],
+    ["photo-or-content.html", "Photo or content?"],
+    ["notes.html", "Pyaar notes"],
+    ["about.html", "About"]
+  ],
+  "pages": {
+    "index.html": ["Shot with pyaar", "#a0163f", "#e0a24a"],
+    "work.html": ["The work", "#8f4a18", "#ffb35c"],
+    "weddings.html": ["Weddings", "#cf6233", "#6f9fe0"],
+    "parties.html": ["Parties & portraits", "#55752f", "#f6b0ba"],
+    "brands.html": ["Brands", "#628129", "#f2c98a"],
+    "photo-or-content.html": ["Photo or content?", "#f0390f", "#ffb52e"],
+    "about.html": ["About", "#7d3aa0", "#f0a6d2"],
+    "notes.html": ["Pyaar notes", "#d0101f", "#41b783"],
+    "inquire.html": ["Say hi", "#7a35b0", "#ff9ac8"],
+    "preview-pack.html": ["Hi!", "#7a35b0", "#ff9ac8"],
+    "404.html": ["Oops", "#a8641c", "#f0c069"]
+  }
+}

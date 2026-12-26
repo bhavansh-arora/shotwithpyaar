@@ -1,23 +1,85 @@
 # Shot with Pyaar
 
-Preview website by Code Bunny. Plain HTML, CSS and JavaScript, with no framework.
+A working preview website for [@shotwithpyaar](https://www.instagram.com/shotwithpyaar/): photography and content creation for weddings, events and brands in Chicago and Texas.
 
-## Add the photos
-1. Put the photos in a folder. They are used in filename order: the first is the home page opener. Name a file `p16.jpg` to send it to slot 16 (the portrait on About).
-2. `python3 tools/photos.py <folder>` (needs Pillow)
-3. `node src/build.mjs`
+Live preview: https://shotwithpyaar.codebunny.net
 
-Set each photo's category (`cat`: Couples, Weddings, Portraits or Families), `alt` text and crop (`pos`) in `assets/photos/photos.json`, then build again. Any slot without a photo keeps its lettered panel.
+## The idea
 
-## Edit
-- Pages and copy: `src/build.mjs`, then run it. Don't edit the HTML files in the root.
-- WhatsApp number, email and light finder cities: `assets/js/config.js`
-- Colours, type and spacing: top of `assets/css/site.css`
-- Add `?notes=1` to any address to show the explanation notes. `preview-pack.html` is the pitch page (noindex).
+“Color & light are everything. They do more than make a photo look good, they tell you how to feel.” That is @shotwithpyaar’s own caption, and the site is built on it. The pages are one dark room, and whichever photo is in front lights it. Swipe through the photos on the home page and the whole screen takes on their colors. Every section has its own light, and moving between pages changes the lights.
 
-## Content to confirm
-Nothing here has been checked against the Instagram profile yet.
-- Session types (couples, weddings, portraits, families) are a guess.
-- All copy is a draft. The About story and portrait are marked spaces.
-- Still to add: city, prices, contact details, client reviews, logo.
-- "Book a shoot" opens a message builder that copies the text and opens an Instagram chat with @shotwithpyaar. Check that link on a phone.
+Each photo’s two light colors are set next to it in `src/content.mjs` (`g`), picked from the photo itself.
+
+## Pages
+
+| Page | What it is for |
+| --- | --- |
+| `index.html` | Home: a turning fan of photos, the meaning of the name, the seven functions, iPhone and camera compared, client messages, the message writer |
+| `work.html` | Every photo, filtered by event and by photography or iPhone content |
+| `weddings.html` | Baat pakki to walima, one card each, plus the planner |
+| `parties.html` | Showers, birthdays, graduations and portraits |
+| `brands.html` | Restaurants, shops and launches, plus the brief builder |
+| `photo-or-content.html` | The pinned post as a page, with a slider and a quiz |
+| `notes.html` | Pyaar notes: client messages, word for word |
+| `about.html` | What pyaar means, the "Back to Business" letter, the gear |
+| `inquire.html` | The message writer |
+| `preview-pack.html` | What was found, what was built, what happens next. Hidden from search and from the menu |
+
+Add `?notes=1` to any address for a guided tour: short explanations on the page itself, with buttons to step from one to the next and from page to page.
+
+## Where messages go
+
+Nothing is collected or sent by this site. The planner, quiz, brief and message writer share one saved plan in the visitor's own browser. From there:
+
+- **Copy and open Instagram** copies the message and opens the DMs of @shotwithpyaar.
+- **Use the inquiry form** opens the existing Jotform with the answers filled in. Names, emails and phone numbers are never put in the link.
+
+Both addresses live in `src/site.json`.
+
+## Editing
+
+Needs Node 20 or newer. No packages to install.
+
+```
+node build.mjs
+```
+
+- `src/content.mjs`: photos, light colors, captions, credits, crops, functions, client messages, FAQs
+- `src/pages/`: one file per page
+- `src/parts.mjs`: the interactive tools
+- `src/layout.mjs`: header, footer and shared pieces
+- `src/brand.mjs`: the logo, lettering and the Urdu word, traced from the profile
+- `assets/css/main.css`: colors, spacing and type are set at the top
+- `assets/js/`: `core.js` (the light, page changes, menu), `motion.js` (photo fan, reveals, stacked cards), `tools.js` (planner, quiz, brief, gallery)
+- `src/og/make.mjs`: favicon and share image
+
+Fonts are Inter Tight and Fraunces, both open source and served from `assets/fonts/`.
+
+The built pages sit in the main folder because GitHub Pages serves them from there.
+
+### Adding real clips
+
+The phones on the site play the client's own reel frames, one after another. To play real footage instead, put a short, silent `.mp4` in `assets/film/` (five to ten seconds, upright, under 2 MB) and add `clip: 'name.mp4'` to that photo in `src/content.mjs`. The frame stays as the still picture while the clip loads and for anyone who has motion turned off.
+
+### Showing up on Google
+
+The preview is hidden from search. When it is approved, set `"indexable": true` in `src/site.json` and build again.
+
+## Content for the client to confirm
+
+Everything comes from the public profile, story highlights and inquiry form of @shotwithpyaar. These points need a yes, a correction or a file:
+
+1. **Lines written for this site.** The page headlines, the short intros, the FAQ answers (for example, that a message does not book the date yet, and that the form works without an account), the reasons under the four booking details on the Inquire page, and the texts the planner, quiz and brief write.
+2. **What each wedding function means.** One line each on the home page and two or three sentences each on the Weddings page, all written for this site. Please read these closely, for example manjay also being called haldi or mayoun, the Qur’an held over the bride at the rukhsati, and a shalima being a shaadi and walima in one.
+3. **Function order.** Baat pakki, dholki, manjay, mehndi, nikkah, rukhsati, walima. Families vary.
+4. **"iPhone content" and "Photography" labels.** Every frame from a reel is labeled iPhone content and every photo from a post is labeled Photography. Some may have been taken on the G7X.
+5. **Ifrah & Amaan's nikkah.** The caption credits @shotwithpyaar for content and @baqarzaidiphotography for photo and video, and the Nikkah card and the photo viewer both say so. Is a frame from the reel fine to show?
+6. **Client messages.** Copied word for word from the "pyaar notes" highlight. The labels above and below them were written for this site. The Ink & Ember thank you is the start of a longer post and ends in dots. Please check everyone is happy to be quoted.
+7. **Businesses and events on the Brands page.** Which were paid work and which were features? Gathers Tea Bar is shown as a personal favorite, and Seoul Aesthetics & Wellness with the caption from its reel. The Ink & Ember launch and Seoul pictures are single frames from those reels, so a yes from both businesses would be good.
+8. **People in the photos.** A yes from the couples, families and guests shown.
+9. **Next day delivery** for content, as stated in the pinned post. The Brands page gives that promise its own section ("Launch today. Reels tomorrow."). The usual timeline for edited photos is still open.
+10. **Cities.** Chicago and Texas. Should Dallas or others be named?
+11. **The gear.** iPhone 16 Pro Max and G7X come from the posts. Which professional camera?
+12. **Not on the site yet:** the owner's name, a portrait, prices or packages.
+13. **Two or three short silent clips** for the moving phones (see "Adding real clips").
+14. **Original photos.** The pictures here are Instagram size (up to 819 x 1456 for reels, 1076 x 1076 for photos). Full size files will look sharper on large screens. The graduation photo was posted cropped just above the smile, so a version with the whole face would help.

@@ -1,0 +1,18 @@
+// Writes assets/favicon.svg and the two small pages that og.jpg (1200x630) and apple-touch-icon.png (180x180) are photographed from.
+// Run: node src/og/make.mjs, then screenshot og.html and icon.html at those sizes.
+// The phone pictures on preview-pack.html (assets/img/page-*.webp, 430x860) are the first screen of each page at 390x780.
+import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { heart } from '../brand.mjs'; import { shots } from '../content.mjs';
+const here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../..');
+const beat = (cx, cy, s) => `<path transform="translate(${cx} ${cy}) scale(${s}) translate(-461.5 -378)" fill="#fff" d="${heart}"/>`;
+const lamp = (id, r) => `<defs><radialGradient id="${id}" cx=".26" cy=".96" r="1.12"><stop offset="0" stop-color="#ffb45a"/><stop offset=".46" stop-color="#d0225a"/><stop offset="1" stop-color="#4a1470"/></radialGradient></defs><rect width="100%" height="100%" rx="${r}" fill="url(#${id})"/>`;
+fs.writeFileSync(path.join(root, 'assets/favicon.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${lamp('l', 17)}${beat(32, 33.6, .094)}</svg>\n`);
+fs.writeFileSync(path.join(here, 'icon.html'), `<!doctype html><style>*{margin:0}svg{display:block}</style><svg width="180" height="180" viewBox="0 0 180 180">${lamp('l', 0)}${beat(90, 94, .25)}</svg>`);
+/* the home page's first screen: one line, a fan of photos, and the light of the photo in front */
+const fan = ['garden-parasol', 'nikkah-car', 'nikkah-rings', 'engagement-dance', 'dholki-hands'].filter(id => shots[id]), mid = (fan.length - 1) / 2, [g1, g2] = shots[fan[mid]].g.split(' ');
+fs.writeFileSync(path.join(here, 'og.html'), `<!doctype html><meta charset="utf-8"><style>*{margin:0;box-sizing:border-box}
+@font-face{font-family:T;src:url(../../assets/fonts/inter-tight.woff2);font-weight:300 700}@font-face{font-family:F;src:url(../../assets/fonts/fraunces-italic.woff2);font-weight:100 900;font-style:italic}
+body{width:1200px;height:630px;overflow:hidden;position:relative;color:#fbf6f0;background:radial-gradient(900px 460px at 50% 92%,color-mix(in oklab,${g1} 74%,transparent),transparent 74%),radial-gradient(620px 420px at 92% 0,color-mix(in oklab,${g2} 34%,transparent),transparent 72%),radial-gradient(520px 420px at 0 40%,color-mix(in oklab,${g2} 22%,transparent),transparent 72%),#0a070c}
+h1{position:absolute;left:0;right:0;top:44px;text-align:center;font:500 97px/.98 T;letter-spacing:-.055em}h1 i{margin-left:.08em;font:italic 300 1.045em/1 F;font-variation-settings:'opsz' 144,'SOFT' 0,'WONK' 0;letter-spacing:-.045em;color:color-mix(in oklab,${g2} 45%,#fff)}
+.fan{position:absolute;left:0;right:0;top:272px;perspective:1500px}.fan div{position:absolute;left:50%;width:272px;height:384px;margin-left:-136px;border-radius:28px;overflow:hidden;box-shadow:0 40px 90px -30px #000}.fan img{width:100%;height:100%;object-fit:cover;display:block}.fan div::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.2)}</style>
+<h1>Every story deserves<br>to be told with <i>pyaar.</i></h1><div class="fan">${fan.map((id, i) => { const o = i - mid, a = Math.abs(o); return `<div style="transform:translateX(${o * 236}px) translateZ(${-a * 70}px) rotateY(${-o * 7}deg) rotate(${o * 1.8}deg) translateY(${a * a * 7}px);z-index:${9 - a};filter:brightness(${1 - a * .2})"><img src="../../assets/img/${id}-l.webp" alt="" style="object-position:${shots[id].pos || '50% 40%'}"></div>`; }).join('')}</div>`);
+console.log('ready', fan.join(' '), g1, g2);

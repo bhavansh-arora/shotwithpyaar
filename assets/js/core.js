@@ -1,0 +1,144 @@
+/* Core: shared helpers, the light, page swaps, header, menu, sticky button, notes mode.
+   Pages are swapped in place, so every script registers with App.page(fn) and is started again on each page. */
+(function () {
+  const D = document, W = window, R = D.documentElement, $ = (s, r = D) => r.querySelector(s), $$ = (s, r = D) => [...r.querySelectorAll(s)];
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, S = W.SWP, g = W.gsap;
+  /* the space the menu needs is a sum in the stylesheet (it grows with a phone's notch), so it is measured, not read */
+  const ruler = D.createElement('i'); ruler.setAttribute('aria-hidden', 'true'); ruler.style.cssText = 'position:fixed;top:0;left:0;width:0;height:var(--under);visibility:hidden;pointer-events:none'; D.body.append(ruler);
+  const starts = [], cleans = [], under = () => ruler.offsetHeight || 80;
+  const App = W.App = {
+    $, $$, calm, under, touch: matchMedia('(hover: none)').matches, lenis: null,
+    clamp: (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp: (a, b, t) => a + (b - a) * t,
+    page(fn) { starts.push(fn); },
+    start() { const main = $('#main'); starts.forEach(fn => { try { const c = fn(main); if (typeof c === 'function') cleans.push(c); } catch (e) { console.error(e); } }); },
+    stop() { cleans.splice(0).forEach(c => { try { c(); } catch (e) { console.error(e); } }); },
+    say(t) { const l = $('#live'); l.textContent = ''; setTimeout(() => { l.textContent = t; }, 60); },
+    to(y, now) { if (App.lenis && !now) App.lenis.scrollTo(y, { duration: 1 }); else { if (App.lenis) App.lenis.scrollTo(y, { immediate: true, force: true }); W.scrollTo({ top: y, behavior: now || calm ? 'instant' : 'smooth' }); } },
+    /* function cards stick while the next one slides over, so their real place is added up from the stack, less the gap they keep under the menu */
+    cardTop(el) { const px = (e, k) => parseFloat(getComputedStyle(e)[k]) || 0, up = el.parentElement; let y = up.getBoundingClientRect().top + W.scrollY + px(up, 'paddingTop'); for (const c of up.children) { y += px(c, 'marginTop'); if (c === el) break; y += c.offsetHeight + px(c, 'marginBottom'); } return y; },
+    toEl(el, now) { App.to(Math.max(0, el.matches('.fn') ? App.cardTop(el) - under() : el.getBoundingClientRect().top + W.scrollY), now); }
+  };
+
+  /* ---------- keyboard: a control can be focused while the next function card covers it, so its own card comes back ---------- */
+  D.addEventListener('focusin', e => {
+    const el = e.target, c = el.closest('.fn'); if (!c || !el.matches(':focus-visible')) return;
+    requestAnimationFrame(() => { const r = el.getBoundingClientRect(), top = D.elementFromPoint(App.clamp(r.left + r.width / 2, 1, innerWidth - 2), App.clamp(r.top + r.height / 2, 1, innerHeight - 2)); if (!top || c.contains(top)) return; const end = r.bottom - c.getBoundingClientRect().top + 110; App.to(App.cardTop(c) - under() + Math.max(0, end + under() - innerHeight), true); });
+  });
+
+  /* ---------- the light: three layers behind everything. A new colour always fades in on top, so nothing jumps when photos change quickly ---------- */
+  const amb = $('#amb'), layers = $$('i', amb); let lamp = amb.getAttribute('style'), z = 1, wait, lastLamp = 0;
+  App.glow = (a, b, now) => {
+    const css = `--g1:${a};--g2:${b}`; clearTimeout(wait); if (!a || css === lamp) return; const left = 420 - (Date.now() - lastLamp); if (left > 0 && !now) { wait = setTimeout(App.glow, left, a, b); return; }
+    lastLamp = Date.now(); lamp = css; const el = layers.shift(); layers.push(el); el.classList.remove('is-on'); el.style.cssText = `${css};z-index:${++z};transition:none`; el.getBoundingClientRect(); el.style.transition = ''; el.classList.add('is-on');
+  };
+  App.lamp = el => { const c = getComputedStyle(el); return [c.getPropertyValue('--g1').trim(), c.getPropertyValue('--g2').trim()]; };
+
+  /* ---------- between pages the lights change: this page dims, the room takes the next page's colours and its name shows, then the new page comes up ---------- */
+  const turn = $('#turn');
+  const Lights = {
+    down([name, a, b]) { turn.textContent = name; turn.style.setProperty('--g2', b); R.classList.remove('is-up-now'); R.classList.add('is-dim'); App.glow(a, b, true); return new Promise(r => setTimeout(r, 340)); },
+    up() { R.classList.remove('is-dim'); R.classList.add('is-up-now'); return new Promise(r => setTimeout(() => { R.classList.remove('is-up-now'); r(); }, 520)); }
+  };
+
+  /* ---------- smooth scroll with a mouse, native scroll on touch ---------- */
+  if (W.Lenis && !calm && !App.touch) { App.lenis = new Lenis({ lerp: .12, wheelMultiplier: 1 }); g.ticker.add(t => App.lenis.raf(t * 1000)); g.ticker.lagSmoothing(0); if (W.ScrollTrigger) App.lenis.on('scroll', ScrollTrigger.update); }
+
+  /* recalculating the scroll effects must never move the page. The library can still remember how far down the last page was, so the place is noted first and put back after */
+  if (W.ScrollTrigger) { let at = null; ScrollTrigger.addEventListener('refreshInit', () => { at = W.scrollY; }); ScrollTrigger.addEventListener('refresh', () => { const y = at; at = null; if (y != null && Math.abs(W.scrollY - y) > 2) App.to(y, true); }); }
+
+  /* ---------- page swaps ---------- */
+  const same = u => u.origin === location.origin, norm = p => p.replace(/index\.html$/, '').replace(/\.html$/, ''), ver = d => ($('script[src*="core.js"]', d) || {}).src?.split('?')[1];
+  const mine = ver(D), cache = new Map(); let busy = false, late = false;
+  const get = href => { const k = href.split('#')[0], hit = cache.get(k); if (hit && Date.now() - hit.t < 6e4) return hit.p; const p = fetch(k).then(r => { if (!(r.headers.get('content-type') || '').includes('html') || (!r.ok && r.status !== 404)) throw new Error('bad page'); return r.text(); }); p.catch(() => cache.delete(k)); cache.set(k, { t: Date.now(), p }); return p; };
+  const file = u => u.pathname.split('/').pop() || 'index.html';
+  const info = u => S.pages[file(u)] || S.pages[file(u) + '.html'] || ['Shot with Pyaar', '#a0163f', '#e0a24a'];
+  function put(html) {
+    const d = new DOMParser().parseFromString(html, 'text/html'); if (!$('#main', d) || ver(d) !== mine) return false;
+    App.stop(); const main = $('#main'); main.innerHTML = $('#main', d).innerHTML; D.title = d.title;
+    ['meta[name=description]', 'meta[name=robots]', 'link[rel=canonical]', 'meta[property="og:title"]', 'meta[property="og:description"]', 'meta[property="og:url"]', 'script[type="application/ld+json"]'].forEach(s => { const a = $(s, D.head), b = $(s, d.head); if (a && b) a.replaceWith(D.importNode(b, true)); else if (a) a.remove(); else if (b) D.head.append(D.importNode(b, true)); });
+    D.body.className = d.body.className; D.body.dataset.page = d.body.dataset.page; D.body.dataset.name = d.body.dataset.name; const f = d.body.dataset.page + '.html';
+    $$('.bar a,.menu a').forEach(a => a.getAttribute('href') === f && !a.matches('.bar__logo') ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); return true;
+  }
+  const keep = App.keep = () => history.replaceState({ ...history.state, y: Math.round(W.scrollY) }, '');
+  function land(u, y) { const t = u.hash && D.getElementById(decodeURIComponent(u.hash.slice(1))); if (y != null) App.to(y, true); else if (t) App.toEl(t, true); else App.to(0, true); }
+  async function go(href, { back = false, y = null } = {}) {
+    const u = new URL(href, location.href); if (busy) { if (back) late = true; return; } busy = true; App.moving = true; R.classList.add('is-moving'); dock(); const next = info(u), page = get(u.href);
+    try {
+      if (!back) { keep(); await Promise.all([Lights.down(next), page]); } else App.glow(next[1], next[2], true);
+      const html = await page; if (!put(html)) { location.href = u.href; return; }
+      if (!back) history.pushState({ y: 0 }, '', u.href); Menu.shut(true); bar.classList.remove('is-up'); R.classList.add('bar-down');
+      land(u, null); App.start(); if (W.ScrollTrigger) ScrollTrigger.refresh(); land(u, y); App.entered = Date.now();
+      D.dispatchEvent(new CustomEvent('page:in')); if (!back) await Lights.up();
+      App.say(D.body.dataset.name); if (!back) $('#main').focus({ preventScroll: true });
+    } catch (e) { location.href = u.href; return; } finally { R.classList.remove('is-dim'); busy = false; App.moving = false; R.classList.remove('is-moving'); dock(); /* Back was pressed while the lights were changing: catch up with the address bar */ if (late) { late = false; if (norm(location.pathname) !== cur) go(location.href, { back: true, y: history.state?.y ?? 0 }); } }
+  }
+  App.go = go;
+  history.scrollRestoration = 'manual'; let st; addEventListener('scroll', () => { clearTimeout(st); st = setTimeout(() => { if (!busy) keep(); }, 120); }, { passive: true });
+  D.addEventListener('click', e => {
+    const a = e.target.closest('a[href]'); if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target || a.hasAttribute('download')) return;
+    const u = new URL(a.href, location.href); if (!same(u) || /\.(jpg|png|webp|svg|pdf|xml|txt)$/.test(u.pathname)) return;
+    if (norm(u.pathname) === norm(location.pathname) && u.search === location.search) {
+      e.preventDefault(); const t = u.hash && D.getElementById(decodeURIComponent(u.hash.slice(1))); Menu.shut(); if (u.hash && t) { if (u.hash !== location.hash) { keep(); history.pushState({ y: 0 }, '', u.hash); } App.toEl(t); t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true }); } else App.to(0); return;
+    }
+    if (calm || !g || !S.pages) return; e.preventDefault(); go(u.href);
+  });
+  addEventListener('popstate', e => { const u = new URL(location.href), here = norm(u.pathname) === cur; if (App.viewer?.(e) && here) return; if (calm) { location.reload(); return; } if (here) { land(u, e.state?.y); return; } go(u.href, { back: true, y: e.state?.y ?? 0 }); });
+  let cur = norm(location.pathname); D.addEventListener('page:in', () => { cur = norm(location.pathname); });
+  const warm = e => { const a = e.target.closest?.('a[href]'); if (!a || a.target || calm) return; const u = new URL(a.href, location.href); if (same(u) && norm(u.pathname) !== norm(location.pathname) && /(\.html|\/)$/.test(u.pathname)) get(u.href); };
+  D.addEventListener('pointerover', warm, { passive: true }); D.addEventListener('touchstart', warm, { passive: true });
+
+  /* ---------- header hides on the way down ---------- */
+  const bar = $('#bar'); let last = 0; R.classList.add('bar-down');
+  addEventListener('scroll', () => { const y = W.scrollY, d = y - last; if (Math.abs(d) < 6) return; const up = d > 0 && y > 120 && !Menu.open && !busy && !bar.contains(D.activeElement?.matches(':focus-visible') ? D.activeElement : null); bar.classList.toggle('is-up', up); R.classList.toggle('bar-down', !up); last = y; dock(); }, { passive: true });
+
+  /* ---------- menu ---------- */
+  const menu = $('#menu'), mb = $('.bar__menu'); let mt;
+  const Menu = {
+    open: false,
+    show(key) { clearTimeout(mt); Menu.open = true; menu.hidden = false; menu.getBoundingClientRect(); R.classList.add('menu-on'); mb.setAttribute('aria-expanded', 'true'); $('.bar__menu-t').textContent = 'Close'; App.lenis?.stop(); D.body.style.overflow = 'hidden'; $('#main').inert = true; $('#foot').inert = true; dock(); if (key) $('.menu__link').focus(); },
+    shut(now) { if (!Menu.open) return; Menu.open = false; R.classList.remove('menu-on'); menu.classList.remove('is-going'); $('.is-tap', menu)?.classList.remove('is-tap'); mb.setAttribute('aria-expanded', 'false'); $('.bar__menu-t').textContent = 'Menu'; App.lenis?.start(); D.body.style.overflow = ''; $('#main').inert = false; $('#foot').inert = false; const end = () => { menu.hidden = true; dock(); }; clearTimeout(mt); if (now || calm) end(); else mt = setTimeout(end, 320); }
+  };
+  mb.addEventListener('click', e => Menu.open ? Menu.shut() : Menu.show(e.detail === 0));
+  menu.addEventListener('click', e => { const a = e.target.closest('.menu__link'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; $('.is-tap', menu)?.classList.remove('is-tap'); a.classList.add('is-tap'); menu.classList.add('is-going'); });
+  D.addEventListener('keydown', e => { if (!Menu.open) return; if (e.key === 'Escape') { Menu.shut(); mb.focus(); } if (e.key === 'Tab') { const l = [mb, ...$$('a', menu)], i = l.indexOf(D.activeElement); e.preventDefault(); l[(i + (e.shiftKey ? -1 : 1) + l.length) % l.length].focus(); } });
+  matchMedia('(min-width:1100px)').addEventListener('change', () => Menu.shut(true));
+
+  /* ---------- sticky phone button: comes back with the header on the way up. Hidden near the footer, on forms, during transitions ---------- */
+  const dk = $('#dock'); let blocked = new Set(), dio; dk.hidden = false;
+  function dock() { dk.classList.toggle('is-on', W.scrollY > innerHeight * .7 && !bar.matches('.is-up') && !blocked.size && !Menu.open && !App.moving); }
+  App.dock = dock;
+  App.page(main => { blocked = new Set(); dio?.disconnect(); const pack = D.body.dataset.page === 'preview-pack', a = $('.dock__a', dk); a.href = pack ? 'index.html' : 'inquire.html'; $('.dock__t', dk).textContent = pack ? 'Open the site' : 'Write your DM'; if (D.body.dataset.page === 'inquire') blocked.add('page'); dio = new IntersectionObserver(l => { l.forEach(e => e.isIntersecting ? blocked.add(e.target) : blocked.delete(e.target)); dock(); }, { rootMargin: '0px 0px -8% 0px' }); [$('#foot'), ...$$('.hero,.acc,.fnstack,[data-dm],[data-plan],[data-brief],[data-quiz],.closer,.city', main)].forEach(el => dio.observe(el)); dock(); });
+
+  /* ---------- ?notes=1: a caption that follows the page and explains it ---------- */
+  const TOUR = ['index.html', 'weddings.html', 'photo-or-content.html', 'work.html', 'brands.html', 'parties.html', 'about.html', 'notes.html', 'inquire.html', 'preview-pack.html'];
+  let on; try { if (/[?&]notes=1/.test(location.search)) sessionStorage.swpNotes = 1; on = sessionStorage.swpNotes; } catch (e) { on = /[?&]notes=1/.test(location.search); }
+  App.page(main => {
+    if (/[?&]notes=1/.test(location.search)) { on = 1; try { sessionStorage.swpNotes = 1; } catch (e) {} } if (!on) return; const els = $$('[data-note]', main); if (!els.length) return; R.classList.add('noting');
+    const box = D.createElement('aside'); box.className = 'notes'; box.setAttribute('aria-label', 'Notes from Code Bunny'); box.innerHTML = '<p class="notes__k"><span></span></p><p class="notes__t" aria-live="polite"></p><p class="notes__b"><button type="button" data-n="-1">Back</button><button type="button" data-n="1">Next</button><span class="notes__c" aria-hidden="true"></span><button type="button" class="notes__off">' + (innerWidth < 900 ? 'Hide notes' : 'Turn notes off') + '</button></p>'; D.body.append(box);
+    const [prev, next] = $$('[data-n]', box), after = TOUR[TOUR.indexOf(D.body.dataset.page + '.html') + 1];
+    let i = -1; const set = n => { if (n === i) return; i = n; const last = i === els.length - 1; $('.notes__k span', box).textContent = `${D.body.dataset.name}, note ${i + 1} of ${els.length}`; $('.notes__c', box).textContent = `${i + 1} of ${els.length}`; $('.notes__t', box).textContent = els[i].dataset.note; prev.disabled = !i; next.textContent = !last ? 'Next' : !after ? 'Done' : after === 'preview-pack.html' ? 'Finish' : 'Next page'; corner(els[i]); };
+    /* where to stop so the thing being explained is in view: above the note on a phone, beside it on a laptop */
+    const wide = () => innerWidth >= 900, aim = el => (!wide() && ((el.dataset.see && $(el.dataset.see, el)) || $('.wrap', el))) || el;
+    const low = () => els[0].getBoundingClientRect().top + W.scrollY > innerHeight * .55, stays = () => !low() && (wide() || !els[0].dataset.see);
+    const spot = el => {
+      if (el === els[0] && stays()) return 0; const over = wide() && el.dataset.over && $(el.dataset.over, el); if (over) return Math.max(0, over.getBoundingClientRect().bottom + W.scrollY - innerHeight + box.offsetHeight + 54);
+      const r = aim(el).getBoundingClientRect(), y = r.top + W.scrollY, room = innerHeight - (wide() ? 0 : box.offsetHeight + 24), pad = y - 20 < W.scrollY || y < innerHeight ? under() : 20; return Math.max(0, y - (r.height < room - pad ? Math.max(pad, (room - r.height) / 2) : pad));
+    };
+    /* on a laptop the note takes the bottom corner where it hides the fewest words and buttons */
+    const corner = el => {
+      if (!wide()) { box.classList.remove('is-right'); return; } const dy = W.scrollY - spot(el), w = box.offsetWidth + 34, top = innerHeight - box.offsetHeight - 34, hit = [0, 0], add = (q, k) => { const h = Math.min(q.bottom + dy, innerHeight) - Math.max(q.top + dy, top); if (h <= 0) return; hit[0] += Math.max(0, Math.min(q.right, w) - q.left) * h * k; hit[1] += Math.max(0, q.right - Math.max(q.left, innerWidth - w)) * h * k; };
+      const t = D.createTreeWalker(el, NodeFilter.SHOW_TEXT), r = D.createRange(); for (let n; (n = t.nextNode());) { if (!n.data.trim() || !n.parentElement.checkVisibility?.()) continue; r.selectNodeContents(n); [...r.getClientRects()].forEach(q => add(q, 1)); } $$('button,input,select,.btn', el).forEach(b => add(b.getBoundingClientRect(), $('img', b) ? .03 : .5)); /* most photos are buttons too: words come first */ box.classList.toggle('is-right', hit[1] < hit[0]);
+    };
+    let hold = 0; set(0);
+    /* the first note of a page can be about something below the first screen: the page glides there, unless the visitor is already moving */
+    const glide = setTimeout(() => { if (stays() || W.scrollY > 6 || i) return; const y = spot(els[0]); if (y > 24) { hold = Date.now() + 1300; App.to(y); } }, 1500), stay = () => clearTimeout(glide); ['touchstart', 'wheel', 'keydown'].forEach(k => addEventListener(k, stay, { once: true, passive: true }));
+    const look = () => { if (Date.now() < hold) return; let n = 0; els.forEach((el, k) => { if (el.getBoundingClientRect().top < innerHeight * .55) n = k; }); set(n); }; addEventListener('scroll', look, { passive: true });
+    box.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b === next && i === els.length - 1 && after) { if (calm || !g) location.href = after; else go(after); } else if (b.dataset.n && !(b === next && i === els.length - 1)) { stay(); const n = App.clamp(i + +b.dataset.n, 0, els.length - 1); hold = Date.now() + 1300; set(n); App.to(spot(els[n])); } else { try { delete sessionStorage.swpNotes; } catch (x) {} on = false; end(); } });
+    const end = () => { stay(); removeEventListener('scroll', look); box.remove(); R.classList.remove('noting'); }; return end;
+  });
+
+  /* ---------- go ---------- */
+  D.addEventListener('DOMContentLoaded', () => { App.start(); D.dispatchEvent(new CustomEvent('app:ready')); const y = history.state?.y; const nav = performance.getEntriesByType?.('navigation')[0]; if (location.hash || (y && nav && nav.type !== 'navigate')) requestAnimationFrame(() => land(new URL(location.href), location.hash && !(y && nav?.type !== 'navigate') ? null : y)); });
+  addEventListener('load', () => { if (W.ScrollTrigger) ScrollTrigger.refresh(); dock(); });
+  addEventListener('pageshow', e => { if (e.persisted) { R.classList.remove('is-dim', 'is-moving'); busy = false; App.moving = false; } });
+})();
