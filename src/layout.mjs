@@ -54,9 +54,8 @@ const ABOUT = { 'work.html': 'Every photo, sorted by event', 'weddings.html': 'S
 export function layout(p, site, v) {
   const url = site.url + '/' + (p.file === 'index.html' ? '' : p.file), title = p.title.includes('Shot with Pyaar') ? p.title : `${p.title} | Shot with Pyaar`, hide = p.hidden || !site.indexable, [, g1, g2] = site.pages[p.file];
   const here = h => h === p.file ? ' aria-current="page"' : '', nav = cls => site.nav.map(([h, t]) => `<a class="${cls}" href="${h}"${here(h)}>${t}</a>`).join(''), own = h => ` style="--lit:${site.pages[h][2]}"`;
-  /* the names in the header. A page can have a shorter name there for when the window is narrow (third in the list in site.json). On phones they stand on two lines of four. The page you are on is said once more (.bar__now) for when the names are folded away */
-  const names = [['index.html', 'Home'], ...site.nav].map(([h, t, s], i) => `<a class="bar__link" href="${h}"${here(h)}${own(h)}>${s ? `<span class="bar__l">${t}</span><span class="bar__s">${s}</span>` : t}</a>`).join(''), mine = [['index.html', 'Home'], ...site.nav].find(([h]) => h === p.file);
-  const now = mine ? `<a class="bar__now" href="${mine[0]}"${own(mine[0])} tabindex="-1" aria-hidden="true">${mine[2] || mine[1]}</a>` : '<a class="bar__now" hidden></a>';
+  /* the names in the header, from 940 pixels up. Below that they are in the menu. A page can have a shorter name for when the window is narrow (third in the list in site.json) */
+  const names = [['index.html', 'Home'], ...site.nav].map(([h, t, s], i) => `<a class="bar__link" href="${h}"${here(h)}${own(h)}>${s ? `<span class="bar__l">${t}</span><span class="bar__s">${s}</span>` : t}</a>`).join('');
   const row = ([h, t]) => `<a class="menu__link" href="${h}"${here(h)} style="${tint(h)}"><span class="menu__t">${t}</span><span class="menu__pic" aria-hidden="true">${picture(h, '90px')}</span></a>`;
   /* the pages in the order of the menu: each one ends with the way to the next */
   const order = [...site.nav, ['inquire.html', 'Inquire']], at = order.findIndex(([h]) => h === p.file), [nh, nt] = (at >= 0 && order[at + 1]) || [];
@@ -74,7 +73,7 @@ ${hide ? '<meta name="robots" content="noindex,nofollow">' : `<link rel="canonic
 <meta name="theme-color" content="#0a070c"><meta name="color-scheme" content="dark">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Shot with Pyaar"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(p.description)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${site.url}/assets/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="preload" href="assets/fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/fraunces-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/fraunces-italic.woff2" as="font" type="font/woff2" crossorigin>
 ${p.preload ? `<link rel="preload" as="image" href="assets/img/${p.preload}-l.webp" imagesrcset="assets/img/${p.preload}-s.webp 440w, assets/img/${p.preload}-l.webp ${L(p.preload)}w" imagesizes="${p.preloadSizes || '60vw'}" fetchpriority="high">\n` : ''}<link rel="stylesheet" href="${v['assets/css/main.css']}">
 <script>(function(d){d.classList.replace('no-js','js');if(matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('calm')})(document.documentElement)</script>
 <script type="application/ld+json">${JSON.stringify(schema.length > 1 ? schema : schema[0])}</script>
@@ -82,7 +81,7 @@ ${p.preload ? `<link rel="preload" as="image" href="assets/img/${p.preload}-l.we
 <body class="${p.theme || ''}" data-page="${p.file.replace('.html', '')}" data-name="${esc(p.name || p.title)}">
 <a class="skip" href="#main">Skip to the content</a>
 <div class="amb" id="amb" aria-hidden="true" style="--g1:${g1};--g2:${g2}"><i class="is-on"></i><i></i><i></i></div>
-<header class="bar" id="bar"><div class="bar__in">${now}<a class="bar__logo" href="index.html" aria-label="Shot with Pyaar, home">${mark('bar__mark')}<span class="bar__word">Shot with Pyaar</span></a><nav class="bar__nav" aria-label="Main"><div class="bar__row">${names}</div></nav><a class="bar__cta" href="inquire.html"${here('inquire.html')}${own('inquire.html')}>Inquire</a><button class="bar__menu" type="button" aria-expanded="false" aria-controls="menu"><span class="bar__menu-t">Menu</span></button></div></header>
+<header class="bar" id="bar"><div class="bar__in"><a class="bar__logo" href="index.html" aria-label="Shot with Pyaar, home">${mark('bar__mark')}<span class="bar__word">Shot with Pyaar</span></a><nav class="bar__nav" aria-label="Main"><div class="bar__row">${names}</div></nav><a class="bar__cta" href="inquire.html"${here('inquire.html')}${own('inquire.html')}>Inquire</a><button class="bar__menu" type="button" aria-expanded="false" aria-controls="menu"><span class="bar__menu-t">Menu</span></button></div></header>
 <div class="menu" id="menu" hidden><nav class="menu__nav" aria-label="Menu">${[['index.html', 'Home'], ...site.nav, ['inquire.html', 'Inquire']].map(row).join('')}</nav><p class="menu__foot"><a href="${site.instagram}" target="_blank" rel="noopener">Instagram</a><a href="${site.threads}" target="_blank" rel="noopener">Threads</a><span>Chicago + Texas</span></p></div>
 <main id="main" tabindex="-1">
 ${p.body}${next}
@@ -93,7 +92,7 @@ ${p.body}${next}
 <div class="af" id="af" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <dialog class="lb" id="lb" aria-label="Photo viewer"><button class="lb__x" type="button" aria-label="Close"></button><button class="lb__f" type="button" aria-label="Fill the screen with the photo" aria-pressed="false"></button><button class="lb__p" type="button" aria-label="Previous photo"></button><figure class="lb__fig"><div class="lb__pic"></div><figcaption class="lb__cap"></figcaption></figure><button class="lb__n" type="button" aria-label="Next photo"></button></dialog>
 <div class="live sr" aria-live="polite" id="live"></div>
-<script src="assets/vendor/gsap.min.js" defer></script><script src="assets/vendor/ScrollTrigger.min.js" defer></script><script src="assets/vendor/lenis.min.js" defer></script>
+<script src="assets/vendor/gsap.min.js" defer></script><script src="assets/vendor/ScrollTrigger.min.js" defer></script>
 <script src="${v['assets/js/data.js']}" defer></script><script src="${v['assets/js/core.js']}" defer></script><script src="${v['assets/js/tools.js']}" defer></script><script src="${v['assets/js/motion.js']}" defer></script>
 </body>
 </html>

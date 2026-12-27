@@ -5,18 +5,18 @@
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, S = W.SWP, g = W.gsap;
   /* the space the menu needs is a sum in the stylesheet (it grows with a phone's notch), so it is measured, not read */
   const ruler = v => { const i = D.createElement('i'); i.setAttribute('aria-hidden', 'true'); i.style.cssText = `position:fixed;top:0;left:0;width:0;height:var(${v});visibility:hidden;pointer-events:none`; D.body.append(i); return () => i.offsetHeight; };
-  const starts = [], cleans = [], under = ruler('--slim'), edge = ruler('--edge');
+  const starts = [], cleans = [], under = ruler('--under'), edge = ruler('--edge');
   /* the header stays on screen, so the page names are never out of reach. Only in very low windows, like a phone on its side, it makes room on the way down */
   const tall = matchMedia('(min-height:481px)');
   const App = W.App = {
     /* pin: where things that stand still while the page moves stop. Under the header where it stays, else as far from the top as the header itself */
-    $, $$, calm, under, pin: () => tall.matches ? under() : edge(), touch: matchMedia('(hover: none)').matches, lenis: null,
+    $, $$, calm, under, pin: () => tall.matches ? under() : edge(), touch: matchMedia('(hover: none)').matches,
     clamp: (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp: (a, b, t) => a + (b - a) * t,
     page(fn) { starts.push(fn); },
     start() { const main = $('#main'); starts.forEach(fn => { try { const c = fn(main); if (typeof c === 'function') cleans.push(c); } catch (e) { console.error(e); } }); },
     stop() { cleans.splice(0).forEach(c => { try { c(); } catch (e) { console.error(e); } }); },
     say(t) { const l = $('#live'); l.textContent = ''; setTimeout(() => { l.textContent = t; }, 60); },
-    to(y, now) { if (App.lenis && !now) App.lenis.scrollTo(y, { duration: 1 }); else { if (App.lenis) App.lenis.scrollTo(y, { immediate: true, force: true }); W.scrollTo({ top: y, behavior: now || calm ? 'instant' : 'smooth' }); } },
+    to(y, now) { W.scrollTo({ top: y, behavior: now || calm ? 'instant' : 'smooth' }); },
     /* function cards stick while the next one slides over, so their real place is added up from the stack, less the gap they keep under the menu */
     cardTop(el) { const px = (e, k) => parseFloat(getComputedStyle(e)[k]) || 0, up = el.parentElement; let y = up.getBoundingClientRect().top + W.scrollY + px(up, 'paddingTop'); for (const c of up.children) { y += px(c, 'marginTop'); if (c === el) break; y += c.offsetHeight + px(c, 'marginBottom'); } return y; },
     /* a heading has to clear the header. In low windows it is only there when a page opens at a section, and on the way up */
@@ -40,12 +40,10 @@
   /* ---------- between pages the lights change: this page dims, the room takes the next page's colours and its name shows, then the new page comes up ---------- */
   const turn = $('#turn');
   const Lights = {
-    down([name, a, b]) { turn.textContent = name; turn.style.setProperty('--g2', b); R.classList.remove('is-up-now'); R.classList.add('is-dim'); App.glow(a, b, true); return new Promise(r => setTimeout(r, 340)); },
-    up() { R.classList.remove('is-dim'); R.classList.add('is-up-now'); return new Promise(r => setTimeout(() => { R.classList.remove('is-up-now'); r(); }, 520)); }
+    down([name, a, b]) { turn.textContent = name; turn.style.setProperty('--g2', b); R.classList.remove('is-up-now'); R.classList.add('is-dim'); App.glow(a, b, true); return new Promise(r => setTimeout(r, 180)); },
+    up() { R.classList.remove('is-dim'); R.classList.add('is-up-now'); return new Promise(r => setTimeout(() => { R.classList.remove('is-up-now'); r(); }, 300)); }
   };
 
-  /* ---------- smooth scroll with a mouse, native scroll on touch ---------- */
-  if (W.Lenis && !calm && !App.touch) { App.lenis = new Lenis({ lerp: .12, wheelMultiplier: 1 }); g.ticker.add(t => App.lenis.raf(t * 1000)); g.ticker.lagSmoothing(0); if (W.ScrollTrigger) App.lenis.on('scroll', ScrollTrigger.update); }
 
   /* recalculating the scroll effects must never move the page. The library can still remember how far down the last page was, so the place is noted first and put back after */
   if (W.ScrollTrigger) { let at = null; ScrollTrigger.addEventListener('refreshInit', () => { at = W.scrollY; }); ScrollTrigger.addEventListener('refresh', () => { const y = at; at = null; if (y != null && Math.abs(W.scrollY - y) > 2) App.to(y, true); }); }
@@ -61,7 +59,7 @@
     App.stop(); const main = $('#main'); main.innerHTML = $('#main', d).innerHTML; D.title = d.title;
     ['meta[name=description]', 'meta[name=robots]', 'link[rel=canonical]', 'meta[property="og:title"]', 'meta[property="og:description"]', 'meta[property="og:url"]', 'script[type="application/ld+json"]'].forEach(s => { const a = $(s, D.head), b = $(s, d.head); if (a && b) a.replaceWith(D.importNode(b, true)); else if (a) a.remove(); else if (b) D.head.append(D.importNode(b, true)); });
     D.body.className = d.body.className; D.body.dataset.page = d.body.dataset.page; D.body.dataset.name = d.body.dataset.name; const f = d.body.dataset.page + '.html';
-    $('.bar__now').replaceWith(D.importNode($('.bar__now', d), true)); $$('.bar a,.menu a').forEach(a => a.getAttribute('href') === f && !a.matches('.bar__logo,.bar__now') ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); return true;
+    $$('.bar a,.menu a').forEach(a => a.getAttribute('href') === f && !a.matches('.bar__logo') ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); return true;
   }
   const keep = App.keep = () => history.replaceState({ ...history.state, y: Math.round(W.scrollY) }, '');
   function land(u, y) { const t = u.hash && D.getElementById(decodeURIComponent(u.hash.slice(1))); if (y != null) App.to(y, true); else if (t) App.toEl(t, true); else App.to(0, true); }
@@ -71,7 +69,7 @@
       if (!back) { keep(); await Promise.all([Lights.down(next), page]); } else App.glow(next[1], next[2], true);
       const html = await page; if (!put(html)) { location.href = u.href; return; }
       if (!back) history.pushState({ y: 0 }, '', u.href); Menu.shut(true); heading(false);
-      land(u, null); App.start(); if (W.ScrollTrigger) ScrollTrigger.refresh(); land(u, y); bar.classList.toggle('is-slim', W.scrollY > 24); App.entered = Date.now();
+      land(u, null); App.start(); if (W.ScrollTrigger) ScrollTrigger.refresh(); land(u, y); App.entered = Date.now();
       D.dispatchEvent(new CustomEvent('page:in')); if (!back) await Lights.up();
       App.say(D.body.dataset.name); if (!back) $('#main').focus({ preventScroll: true });
     } catch (e) { location.href = u.href; return; } finally { R.classList.remove('is-dim'); busy = false; App.moving = false; R.classList.remove('is-moving'); dock(); /* Back was pressed while the lights were changing: catch up with the address bar */ if (late) { late = false; if (norm(location.pathname) !== cur) go(location.href, { back: true, y: history.state?.y ?? 0 }); } }
@@ -91,24 +89,24 @@
   const warm = e => { const a = e.target.closest?.('a[href]'); if (!a || a.target || calm) return; const u = new URL(a.href, location.href); if (same(u) && norm(u.pathname) !== norm(location.pathname) && /(\.html|\/)$/.test(u.pathname)) get(u.href); };
   D.addEventListener('pointerover', warm, { passive: true }); D.addEventListener('touchstart', warm, { passive: true });
 
-  /* ---------- header: always there. Past the top of the page it folds down to one line: on phones the name of this page and the menu button, on tablets all the page names. In low windows it hides on the way down ---------- */
+  /* ---------- header: one line, always there. In low windows it hides on the way down ---------- */
   const bar = $('#bar'); let last = 0, held = 0, down = false; R.classList.add('bar-down');
   const heading = v => { down = v; const hide = v && !tall.matches; bar.classList.toggle('is-up', hide); R.classList.toggle('bar-down', !hide); }; tall.addEventListener('change', () => heading(down));
   /* a script moves the page and the header should stay out of it: the filter on Work keeps its place while the photos change */
-  App.tuck = () => { held = performance.now() + 400; bar.classList.add('is-slim'); heading(true); };
-  addEventListener('scroll', () => { const y = W.scrollY, d = y - last; if (y <= 24) bar.classList.remove('is-slim'); if (performance.now() < held) { last = y; dock(); return; } if (Math.abs(d) < 6) return; const go = d > 0 && y > 120 && !Menu.open && !busy && !bar.contains(D.activeElement?.matches(':focus-visible') ? D.activeElement : null); heading(go); if (go) bar.classList.add('is-slim'); last = y; dock(); }, { passive: true });
+  App.tuck = () => { held = performance.now() + 400; heading(true); };
+  addEventListener('scroll', () => { const y = W.scrollY, d = y - last; if (performance.now() < held) { last = y; dock(); return; } if (Math.abs(d) < 6) return; const go = d > 0 && y > 120 && !Menu.open && !busy && !bar.contains(D.activeElement?.matches(':focus-visible') ? D.activeElement : null); heading(go); last = y; dock(); }, { passive: true });
 
   /* ---------- menu ---------- */
   const menu = $('#menu'), mb = $('.bar__menu'); let mt;
   const Menu = {
     open: false,
-    show(key) { clearTimeout(mt); Menu.open = true; menu.hidden = false; menu.getBoundingClientRect(); R.classList.add('menu-on'); mb.setAttribute('aria-expanded', 'true'); $('.bar__menu-t').textContent = 'Close'; App.lenis?.stop(); D.body.style.overflow = 'hidden'; $('#main').inert = true; $('#foot').inert = true; dock(); if (key) $('.menu__link').focus(); },
-    shut(now) { if (!Menu.open) return; Menu.open = false; R.classList.remove('menu-on'); menu.classList.remove('is-going'); $('.is-tap', menu)?.classList.remove('is-tap'); mb.setAttribute('aria-expanded', 'false'); $('.bar__menu-t').textContent = 'Menu'; App.lenis?.start(); D.body.style.overflow = ''; $('#main').inert = false; $('#foot').inert = false; const end = () => { menu.hidden = true; dock(); }; clearTimeout(mt); if (now || calm) end(); else mt = setTimeout(end, 320); }
+    show(key) { clearTimeout(mt); Menu.open = true; menu.hidden = false; menu.getBoundingClientRect(); R.classList.add('menu-on'); mb.setAttribute('aria-expanded', 'true'); $('.bar__menu-t').textContent = 'Close'; D.body.style.overflow = 'hidden'; $('#main').inert = true; $('#foot').inert = true; dock(); if (key) $('.menu__link').focus(); },
+    shut(now) { if (!Menu.open) return; Menu.open = false; R.classList.remove('menu-on'); menu.classList.remove('is-going'); $('.is-tap', menu)?.classList.remove('is-tap'); mb.setAttribute('aria-expanded', 'false'); $('.bar__menu-t').textContent = 'Menu'; D.body.style.overflow = ''; $('#main').inert = false; $('#foot').inert = false; const end = () => { menu.hidden = true; dock(); }; clearTimeout(mt); if (now || calm) end(); else mt = setTimeout(end, 320); }
   };
   mb.addEventListener('click', e => Menu.open ? Menu.shut() : Menu.show(e.detail === 0));
   menu.addEventListener('click', e => { const a = e.target.closest('.menu__link'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; $('.is-tap', menu)?.classList.remove('is-tap'); a.classList.add('is-tap'); menu.classList.add('is-going'); });
   D.addEventListener('keydown', e => { if (!Menu.open) return; if (e.key === 'Escape') { Menu.shut(); mb.focus(); } if (e.key === 'Tab') { const l = [mb, ...$$('a', menu)], i = l.indexOf(D.activeElement); e.preventDefault(); l[(i + (e.shiftKey ? -1 : 1) + l.length) % l.length].focus(); } });
-  matchMedia('(min-width:940px),(min-width:580px) and (min-height:481px)').addEventListener('change', () => Menu.shut(true));
+  matchMedia('(min-width:940px)').addEventListener('change', () => Menu.shut(true));
 
   /* ---------- sticky phone button: comes on the way up. Hidden near the footer, on forms, during transitions ---------- */
   const dk = $('#dock'); let blocked = new Set(), dio; dk.hidden = false;
@@ -148,7 +146,7 @@
   });
 
   /* ---------- go ---------- */
-  D.addEventListener('DOMContentLoaded', () => { App.start(); D.dispatchEvent(new CustomEvent('app:ready')); const y = history.state?.y; const nav = performance.getEntriesByType?.('navigation')[0]; if (location.hash || (y && nav && nav.type !== 'navigate')) requestAnimationFrame(() => { land(new URL(location.href), location.hash && !(y && nav?.type !== 'navigate') ? null : y); bar.classList.toggle('is-slim', W.scrollY > 24); }); });
+  D.addEventListener('DOMContentLoaded', () => { App.start(); D.dispatchEvent(new CustomEvent('app:ready')); const y = history.state?.y; const nav = performance.getEntriesByType?.('navigation')[0]; if (location.hash || (y && nav && nav.type !== 'navigate')) requestAnimationFrame(() => { land(new URL(location.href), location.hash && !(y && nav?.type !== 'navigate') ? null : y); }); });
   addEventListener('load', () => { if (W.ScrollTrigger) ScrollTrigger.refresh(); dock(); });
   addEventListener('pageshow', e => { if (e.persisted) { R.classList.remove('is-dim', 'is-moving'); busy = false; App.moving = false; } });
 })();

@@ -79,11 +79,11 @@
     const set = s => { const n = Math.ceil(s.progress * l.length); l.forEach((x, i) => x.classList.toggle('is-lit', i < n)); }, tr = ST.create({ trigger: t, start: 'top 82%', end: 'bottom 52%', onUpdate: set, onRefresh: set }); return () => tr.kill();
   });
 
-  /* ---------- function cards: each one stops near the top of the screen, and dims and steps back while the next one slides over it. Tall cards on short screens show their end first ---------- */
+  /* ---------- function cards: each one stops near the top of the screen, and dims while the next one slides over it. Tall cards on short screens show their end first ---------- */
   App.page(main => {
     const f = $$('.fn', main); if (!f.length) return; const ins = f.map(x => $('.fn__in', x)), veil = ins.map(x => { const k = D.createElement('span'); k.className = 'fn__k'; x.append(k); return k; }); let vh = svh(), under = 80, raf = 0;
     const fit = () => { vh = svh(); under = App.pin(); f.forEach(x => { x.style.setProperty('--st', Math.min(under, vh - x.offsetHeight) + 'px'); x.style.setProperty('--sd', App.clamp(vh - x.offsetHeight - under, 0, App.under() - under) + 'px'); }); move(); };
-    const move = () => { raf = 0; if (calm) return; f.forEach((x, i) => { const nx = f[i + 1]; if (!nx) return; const t = nx.getBoundingClientRect().top, p = clamp((vh - t) / (vh - under)); if (x._p === p) return; x._p = p; ins[i].style.transform = p ? `scale(${(1 - p * .06).toFixed(4)})` : ''; veil[i].style.opacity = (p * .7).toFixed(3); }); }, scroll = () => { raf ||= requestAnimationFrame(move); };
+    const move = () => { raf = 0; if (calm) return; f.forEach((x, i) => { const nx = f[i + 1]; if (!nx) return; const t = nx.getBoundingClientRect().top, p = clamp((vh - t) / (vh - under)); if (x._p === p) return; x._p = p; veil[i].style.opacity = (p * .7).toFixed(3); }); }, scroll = () => { raf ||= requestAnimationFrame(move); };
     fit(); const ro = new ResizeObserver(fit); f.forEach(x => ro.observe(x)); addEventListener('scroll', scroll, { passive: true }); return () => { ro.disconnect(); removeEventListener('scroll', scroll); cancelAnimationFrame(raf); };
   });
 

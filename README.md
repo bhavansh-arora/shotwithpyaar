@@ -27,15 +27,9 @@ Each photo’s two light colors are set next to it in `src/content.mjs` (`g`), p
 
 ### Getting around
 
-The names of all the pages are in the header at every size, and the page you are on is lit in its own color.
-
-- **Laptops:** one line.
-- **Tablets and narrow windows:** a second line under the logo.
-- **While scrolling:** the header stays on screen. Tablets keep only the line of names. Only a phone on its side hides it on the way down.
-- **Phones:** two lines of four. They fold away once you scroll, and the name of the page you are on takes the place of the logo's words. The Menu button opens the full list with pictures.
-- **Phones held sideways and very low windows:** one line, with the camera sign standing in for the logo's words.
-
-Only a window that is both under 580 px wide and under 400 px high keeps the names in the menu, because there is no room for them.
+- **Laptops (940 px and up):** every page name is in the header, on one line. The page you are on is in its own color with a fine line under it.
+- **Phones and tablets:** one slim line with the logo, Inquire and Menu. The Menu button opens the full list with pictures.
+- **While scrolling:** the header stays on screen. Only very low windows, like a phone on its side, hide it on the way down.
 
 Home has photo doors to seven pages, and its “Write your DM” button opens the eighth, Inquire. Work, Weddings, Parties, Brands, Photo or content?, Pyaar notes and About each end with a link to the next page, in the order of the menu. Every page has one picture that stands for it on Home, in the menu and in those links (`PIC` in `src/layout.mjs`).
 
@@ -73,7 +67,9 @@ node build.mjs
 - `assets/js/`: `core.js` (the light, page changes, menu), `motion.js` (photo fan, reveals, stacked cards), `tools.js` (planner, quiz, brief, gallery)
 - `src/og/make.mjs`: favicon and share image
 
-Fonts are Inter Tight and Fraunces, both open source and served from `assets/fonts/`.
+Fonts are Inter Tight for text and Fraunces for headings, both open source and served from `assets/fonts/`. The Fraunces files hold one light cut with Latin letters only, which keeps them near 20 KB each.
+
+To keep scrolling smooth, avoid `backdrop-filter`, animated `filter: blur()` and scaling large cards while the page scrolls.
 
 The built pages sit in the main folder because GitHub Pages serves them from there.
 
