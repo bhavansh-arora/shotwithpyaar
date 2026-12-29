@@ -597,11 +597,11 @@ img.is-here{animation:here .6s ease}
 
 /* ---------- 8 pages ---------- */
 /* home: the statement */
-.say__urdu{display:inline-block;width:1.62em;margin:-.3em .3em 0 0;vertical-align:-.42em}
+.say__urdu{display:block;width:2em;margin:0 auto .55em}
 .say__urdu svg{width:100%;height:auto;overflow:visible;fill:color-mix(in oklab,var(--g2) 55%,#fff);filter:drop-shadow(0 0 .45em var(--g1))}
-.say__t{font-family:var(--serif);font-weight:300;font-size:clamp(30px,5.15vw,92px);line-height:1.13;letter-spacing:-.018em;text-wrap:pretty}
+.say__t{font-family:var(--serif);font-weight:300;font-size:clamp(22px,2.5vw,42px);line-height:1.34;letter-spacing:-.012em;max-width:25em;margin-inline:auto;text-align:center;text-wrap:balance}
 .say__t strong{font:italic 300 1.05em/1 Fraunces,Georgia,serif;letter-spacing:-.02em;color:color-mix(in oklab,var(--g2) 45%,#fff)}
-.say__pic{display:inline-block;width:1.86em;height:.84em;border-radius:99px;overflow:hidden;vertical-align:-.1em}
+.say__pic{display:inline-block;width:1.5em;height:.8em;border-radius:99px;overflow:hidden;vertical-align:-.1em}
 .say__pic img{width:100%;height:100%;object-fit:cover;object-position:50% 44%}
 .lit .lt{opacity:.2;transition:opacity .45s ease}
 .lit .is-lit{opacity:1}
