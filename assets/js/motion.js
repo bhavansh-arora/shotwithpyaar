@@ -26,10 +26,10 @@
     });
   });
 
-  /* ---------- the turning hero: drag, swipe, arrow keys, or let it turn by itself. The front photo lights the page ---------- */
+  /* ---------- the turning hero: drag, swipe, arrow keys, or let it drift by itself. The front photo lights the page ---------- */
   App.page(main => {
     const arc = $('[data-arc]', main); if (!arc) return; const cards = $$('.card', arc), n = cards.length, hero = arc.closest('.hero'), pause = $('.arc__pause', arc), lamps = cards.map(App.lamp), dark = cards.map(c => $('.card__k', c));
-    let pos = 0, fan = calm || !g ? 1 : 0, front = -1, W = 1, m = false, off = false, seen = true, down = null, dragged = false, tw, tf, timer; arc.classList.add('is-js');
+    let pos = 0, fan = calm || !g ? 1 : 0, front = -1, W = 1, m = false, off = false, seen = true, down = null, dragged = false, tw, tf; arc.classList.add('is-js');
     function draw() {
       cards.forEach((c, i) => {
         let d = ((i - pos) % n + n) % n; if (d > n / 2) d -= n; const a = Math.abs(d), s = Math.sign(d), e = d * fan, b = a * fan, x = m ? e * 74 : s * (b < 1 ? b * 92 : 92 + (b - 1) * 78);
@@ -41,8 +41,13 @@
       const i = ((Math.round(t) % n) + n) % n; if (i === front) return; front = i; cards.forEach((c, k) => { const on = k === i; c.classList.toggle('is-front', on); c.tabIndex = on ? 0 : -1; const d = Math.min((k - i + n) % n, (i - k + n) % n), im = $('img', c); if (d < 3) im.loading = 'eager'; /* the cards at the back start with a small file. The full one is fetched just before a card reaches the front */ if (d < (m ? 2 : 3) && im.dataset.full) { im.sizes = im.dataset.full; delete im.dataset.full; } }); wear(hero, lamps[i]); App.relight?.();
     }
     const size = () => { const w = innerWidth; W = cards[0].offsetWidth || 1; m = w < 760 && innerHeight > 480; arc.style.setProperty('--cw', W + 'px'); draw(); };
-    function turn(t, dur = 1, ease = 'power3.out') { tw?.kill(); lead(t); if (calm || !g) { pos = t; draw(); return; } const o = { v: pos }; tw = g.to(o, { v: t, duration: dur, ease, onUpdate: () => { pos = o.v; draw(); } }); }
-    const beat = () => { clearInterval(timer); if (calm || off) return; timer = setInterval(() => { if (seen && !D.hidden && !App.moving && !down && !arc.matches(':hover:not(.is-touch)') && !cards.includes(D.activeElement)) turn(Math.round(pos) + 1, 1.5, 'power2.inOut'); }, 3800); };
+    function turn(t, dur = 1) { tw?.kill(); lead(t); if (calm || !g) { pos = t; draw(); return; } const o = { v: pos }; tw = g.to(o, { v: t, duration: dur, ease: 'power3.out', onUpdate: () => { pos = o.v; draw(); } }); }
+    /* the drift: the fan never stops, about six seconds from one photo to the next. It slows under the mouse so a photo is easy to press, and rests while someone drags, uses the keyboard, looks at a photo or has scrolled past */
+    let speed = 0, rest = 0; const beat = () => { rest = performance.now() + 700; }, lb = $('#lb');
+    const drift = (_t, ms) => {
+      if (!seen || D.hidden || App.moving) return; const halt = off || down || tw?.isActive() || lb.open || performance.now() < rest || cards.some(c => c.matches(':focus-visible')), want = halt ? 0 : arc.matches(':hover:not(.is-touch)') ? .05 : .17;
+      if (down || tw?.isActive()) { speed = 0; return; } speed += (want - speed) * Math.min(1, ms / 450); if (speed < .001) return; pos += speed * Math.min(ms, 50) / 1000; lead(pos); draw();
+    };
     arc.classList.toggle('is-touch', App.touch); arc.addEventListener('dragstart', e => e.preventDefault());
     arc.addEventListener('pointerdown', e => { if (e.button || e.target.closest('.arc__pause')) return; tw?.kill(); down = { x: e.clientX, p: pos, id: e.pointerId, lx: e.clientX, lt: e.timeStamp, v: 0 }; dragged = false; });
     arc.addEventListener('pointermove', e => { if (!down) return; const dx = e.clientX - down.x; if (!dragged && Math.abs(dx) < 7) return; if (!dragged) { dragged = true; try { arc.setPointerCapture(down.id); } catch (x) {} arc.classList.add('is-drag'); } const dt = Math.max(8, e.timeStamp - down.lt); down.v = .7 * (e.clientX - down.lx) / dt + .3 * down.v; down.lx = e.clientX; down.lt = e.timeStamp; pos = down.p - dx / (W * (m ? .74 : .92)); lead(pos); draw(); });
@@ -52,8 +57,8 @@
     arc.addEventListener('keydown', e => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return; e.preventDefault(); turn(Math.round(pos) + d, .7); const had = cards.includes(D.activeElement); if (had) cards[front].focus({ preventScroll: true }); beat(); });
     const what = pause.getAttribute('aria-label').slice(6); pause.addEventListener('click', () => { off = !off; pause.setAttribute('aria-pressed', off); pause.setAttribute('aria-label', (off ? 'Play ' : 'Pause ') + what); beat(); }); if (calm) pause.hidden = true;
     const io = see && new IntersectionObserver(l => { seen = l.at(-1).isIntersecting; }, { threshold: .2 }); io && io.observe(arc); const ro = new ResizeObserver(size); ro.observe(arc); size(); lead(0);
-    if (!fan) { const o = { v: 0 }; tf = g.to(o, { v: 1, paused: true, duration: App.moving ? 1 : 1.3, delay: App.moving ? .06 : .15, ease: 'expo.out', onUpdate: () => { fan = o.v; draw(); }, onComplete: () => { fan = 1; draw(); } }); } let gone = false; App.opened.then(() => { if (gone) return; tf?.play(); beat(); });
-    return () => { gone = true; clearInterval(timer); tw?.kill(); tf?.kill(); io && io.disconnect(); ro.disconnect(); };
+    if (!fan) { const o = { v: 0 }; tf = g.to(o, { v: 1, paused: true, duration: App.moving ? 1 : 1.3, delay: App.moving ? .06 : .15, ease: 'expo.out', onUpdate: () => { fan = o.v; draw(); }, onComplete: () => { fan = 1; draw(); } }); } let gone = false; App.opened.then(() => { if (gone) return; tf?.play(); if (!calm && g) g.ticker.add(drift); });
+    return () => { gone = true; g?.ticker.remove(drift); tw?.kill(); tf?.kill(); io && io.disconnect(); ro.disconnect(); };
   });
 
   /* ---------- headlines come into focus word by word; everything else rises just before it enters, and photos go from dark to lit ---------- */
