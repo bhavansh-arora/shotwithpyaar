@@ -42,10 +42,10 @@
     }
     const size = () => { const w = innerWidth; W = cards[0].offsetWidth || 1; m = w < 760 && innerHeight > 480; arc.style.setProperty('--cw', W + 'px'); draw(); };
     function turn(t, dur = 1) { tw?.kill(); lead(t); if (calm || !g) { pos = t; draw(); return; } const o = { v: pos }; tw = g.to(o, { v: t, duration: dur, ease: 'power3.out', onUpdate: () => { pos = o.v; draw(); } }); }
-    /* the drift: the fan never stops, about six seconds from one photo to the next. It slows under the mouse so a photo is easy to press, and rests while someone drags, uses the keyboard, looks at a photo or has scrolled past */
-    let speed = 0, rest = 0; const beat = () => { rest = performance.now() + 700; }, lb = $('#lb');
+    /* the drift: the fan never stops, a little over three seconds from one photo to the next, also under the mouse. It only rests while someone drags, uses the keyboard, looks at a photo or has scrolled past */
+    let speed = 0, rest = 0; const beat = () => { rest = performance.now() + 250; }, lb = $('#lb');
     const drift = (_t, ms) => {
-      if (!seen || D.hidden || App.moving) return; const halt = off || down || tw?.isActive() || lb.open || performance.now() < rest || cards.some(c => c.matches(':focus-visible')), want = halt ? 0 : arc.matches(':hover:not(.is-touch)') ? .05 : .17;
+      if (!seen || D.hidden || App.moving) return; const halt = off || down || tw?.isActive() || lb.open || performance.now() < rest || cards.some(c => c.matches(':focus-visible')), want = halt ? 0 : .3;
       if (down || tw?.isActive()) { speed = 0; return; } speed += (want - speed) * Math.min(1, ms / 450); if (speed < .001) return; pos += speed * Math.min(ms, 50) / 1000; lead(pos); draw();
     };
     arc.classList.toggle('is-touch', App.touch); arc.addEventListener('dragstart', e => e.preventDefault());
