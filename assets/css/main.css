@@ -61,7 +61,7 @@ main:focus,section:focus,[tabindex="-1"]:focus{outline:0}
 @media (hover:hover) and (pointer:fine){.glass::before{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.1),transparent 70%)}.glass:hover::before{opacity:1}}
 
 /* ---------- 4 type, buttons, chips ---------- */
-.h1,.h2,.h3,.h,.fn__n,.poster__h,.city__n{font-family:var(--serif);font-weight:300;letter-spacing:-.024em;line-height:1.02;text-wrap:balance}
+.h1,.h2,.h3,.h,.fn__n,.poster__h,.city__n,.pan__n{font-family:var(--serif);font-weight:300;letter-spacing:-.024em;line-height:1.02;text-wrap:balance}
 .h1{font-size:clamp(39px,12.4vw,62px)}
 .h2{font-size:clamp(37px,11.2vw,56px)}
 .h3{font-size:clamp(23px,1.95vw,31px);letter-spacing:-.016em;line-height:1.14}
@@ -606,6 +606,57 @@ img.is-here{animation:here .6s ease}
 .lit .lt{opacity:.2;transition:opacity .45s ease}
 .lit .is-lit{opacity:1}
 
+/* home: seven functions */
+.acc{display:flex;flex-direction:column;gap:8px;height:clamp(740px,112vh,800px)}
+.pan{position:relative;flex:1 1 0;min-height:0;min-width:0;overflow:hidden;border-radius:var(--r);isolation:isolate;transition:flex-grow .85s var(--ease);background:#1a121c}
+.pan.is-on{flex-grow:7}
+.pan img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--pos,50% 50%);filter:brightness(.6) saturate(1.05);transition:filter .6s ease}
+.pan.is-on img{filter:none}
+.pan::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.13);background:linear-gradient(transparent 16%,rgba(9,5,10,.66) 50%,rgba(9,5,10,.93))}
+.pan:not(.is-on)::after{background:linear-gradient(90deg,rgba(9,5,10,.6),transparent 62%)}
+.pan__o{position:absolute;inset:0;z-index:1;width:100%;border-radius:inherit}
+.pan__o:focus-visible{outline-offset:-4px;border-radius:var(--r)}
+.pan__v{position:absolute;left:20px;top:50%;transform:translateY(-50%);font-family:var(--serif);font-weight:300;font-size:24px;letter-spacing:-.01em;text-shadow:0 1px 14px rgba(0,0,0,.5);transition:opacity .3s}
+.pan.is-on .pan__v{opacity:0}
+.pan.is-on .pan__o{pointer-events:none}
+.pan__b{position:absolute;z-index:2;left:20px;right:20px;bottom:20px;opacity:0;visibility:hidden;transform:translateY(16px);transition:opacity .2s,visibility 0s .2s,transform .2s}
+.pan.is-on .pan__b{opacity:1;visibility:visible;transform:none;transition:opacity .5s ease .28s,transform .7s var(--ease) .28s}
+.pan__n{font-size:clamp(48px,5.8vw,98px)}
+.pan__w{margin-top:10px;max-width:24em;font-size:clamp(17px,1.35vw,20px);line-height:1.38;text-wrap:pretty}
+.pan__b .row{margin-top:18px}
+@media (max-width:759px){.pan__b .btn{min-height:50px;padding-inline:18px;font-size:16px;flex:1 1 auto}}
+@media (min-width:760px){.pan:not(.is-on)::after{background:linear-gradient(transparent 34%,rgba(9,5,10,.66))}.acc{flex-direction:row;gap:var(--gap);height:clamp(480px,74vh,760px);height:clamp(480px,74svh,760px)}.pan__v{left:50%;top:auto;bottom:26px;writing-mode:vertical-rl;transform:translateX(-50%) rotate(180deg);font-size:clamp(20px,1.8vw,27px)}.pan__b{left:clamp(22px,2.4vw,40px);right:auto;bottom:clamp(22px,2.4vw,40px);width:min(calc(100vw - 2*var(--p) - 40px),clamp(320px,44vw,680px))}}
+@media (min-width:760px) and (max-width:999px){.pan.is-on{flex-grow:9}.acc{height:clamp(460px,58vh,640px)}}
+.no-js .acc{height:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.no-js .pan{min-height:380px}.no-js .pan img{filter:none}.no-js .pan__o{display:none}.no-js .pan__b{opacity:1;visibility:visible;transform:none;width:auto;right:20px}.no-js .pan__b .btn[data-add]{display:none}
+
+/* home: two rows of photos that never stop, one each way. Every row is there twice, so the end runs into the start */
+.strip{position:relative;display:grid;gap:var(--gap);overflow:hidden}
+.strip__r{display:flex;width:max-content;height:clamp(200px,23vw,370px);animation:strip 48s linear infinite}
+.strip__r--b{animation-direction:reverse;animation-duration:56s}
+.strip.is-off .strip__r,.strip.is-away .strip__r{animation-play-state:paused}
+.strip__s{display:flex;gap:var(--gap);padding-right:var(--gap);height:100%}
+.strip .shot{flex:none;width:auto;height:100%;aspect-ratio:var(--ar)}
+.strip .shot__in{height:100%;aspect-ratio:auto}
+.strip .shot:focus-visible{outline-offset:-4px}
+.strip__p{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.09)}
+.strip__p::before{content:"";width:10px;height:13px;border:solid #fff;border-width:0 3px}
+.strip__p[aria-pressed=true]::before{width:0;height:0;margin-left:3px;border-width:7px 0 7px 12px;border-color:transparent transparent transparent #fff}
+.strip__h{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.strip__more{justify-content:center}
+@keyframes strip{to{transform:translateX(-50%)}}
+.calm .strip{overflow-x:auto}.calm .strip__s + .strip__s,.calm .strip__p,.no-js .strip__p{display:none}
+
+/* home: how it works */
+.steps{display:grid;gap:var(--gap);counter-reset:n}
+.steps li{counter-increment:n;padding:clamp(20px,1.9vw,32px)}
+.steps li > b{display:block;font:italic 300 clamp(30px,2.6vw,44px)/1 Fraunces,Georgia,serif;color:color-mix(in oklab,var(--g2) 55%,#fff)}
+.steps li > b::before{content:counter(n)}
+.steps .h3{margin-top:var(--s2)}
+.steps p{margin-top:8px;color:var(--dim);line-height:1.45;text-wrap:pretty}
+@media (min-width:600px){.steps{grid-template-columns:1fr 1fr}}
+@media (min-width:1000px){.steps{grid-template-columns:repeat(4,minmax(0,1fr))}.steps .h3{margin-top:clamp(40px,4.6vw,84px)}}
+
 /* home: a door to every page */
 .go{display:grid;place-items:center;width:52px;height:52px;flex:none;border-radius:50%;background:#fff;color:#140b14;transition:transform .5s var(--ease)}
 .go svg{width:23px;height:23px}
@@ -683,6 +734,7 @@ img.is-here{animation:here .6s ease}
 .more{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s2) var(--s4);margin-top:var(--s4);font-family:var(--serif);font-weight:300;font-size:clamp(23px,2.2vw,36px);letter-spacing:-.018em}
 
 /* home: mom approved */
+.mom__chat{display:flex;flex-direction:column;justify-content:space-between;gap:var(--s4);padding:clamp(18px,1.7vw,28px);border-radius:var(--rl);border:1px solid var(--line);background:var(--fill)}
 .mom__pic{position:relative}
 .mom__pic .tile .shot__in{aspect-ratio:4/5}
 .mom__pic .shot__in::after{background:linear-gradient(transparent 46%,rgba(9,5,10,.78))}
@@ -690,11 +742,11 @@ img.is-here{animation:here .6s ease}
 .mom__pic .msg{position:absolute;z-index:2;left:clamp(14px,1.4vw,24px);right:clamp(14px,1.4vw,24px);bottom:clamp(14px,1.4vw,24px);pointer-events:none}
 .mom__pic .msg__b{background:rgba(24,14,24,.72);border-color:rgba(255,255,255,.2)}
 .mom__pic .msg figcaption{color:rgba(255,255,255,.92)}
-@media (max-width:559px){.mom__pic{display:none}}
+@media (max-width:999px){.mom__chat{display:none}}
 .mom__copy{gap:var(--s3)}.mom__copy .lead{margin-top:clamp(14px,1.800vw,28px);max-width:22em}.mom__copy .row{margin-top:4px}.mom__copy .msg{margin-top:0}
 @media (min-width:560px) and (max-width:999px){.mom__copy.lamp__c{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.06fr);grid-template-rows:1fr auto;gap:var(--s3) var(--s4)}.mom__copy > [data-chat]{grid-column:2;grid-row:1/3;align-self:center}.mom__copy > .row{align-self:end}.mom__copy .h1{font-size:clamp(54px,9.6vw,96px);line-height:.88}.mom__pic .tile .shot__in{aspect-ratio:16/10}.mom__pic .msg{right:auto;max-width:min(62%,27em)}}
 @media (min-width:1000px){.mom__pic .tile,.mom__pic .tile .shot__in{height:100%;aspect-ratio:auto}}
-@media (min-width:1000px){.mom__in{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}.mom__copy .h1{font-size:clamp(72px,8vw,142px)}.mom__copy .msg__b{font-size:clamp(18px,1.48vw,23px)}}
+@media (min-width:1000px){.mom__in{grid-template-columns:minmax(0,1.3fr) minmax(0,1.04fr) minmax(0,1fr)}.mom__copy .h1{font-size:clamp(72px,8vw,142px)}.mom__copy .msg__b{font-size:clamp(18px,1.48vw,23px)}}
 
 /* the blocks: a photo and a panel lit by it, side by side and equally tall, so no words float next to an empty half */
 .wide{padding-inline:var(--e);max-width:calc(1640px + 2*var(--e));margin-inline:auto}

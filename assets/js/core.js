@@ -128,7 +128,7 @@
   const dk = $('#dock'); let blocked = new Set(), dio; dk.hidden = false;
   function dock() { dk.classList.toggle('is-on', W.scrollY > innerHeight * .7 && !down && !blocked.size && !Menu.open && !App.moving); }
   App.dock = dock;
-  App.page(main => { blocked = new Set(); dio?.disconnect(); const pack = D.body.dataset.page === 'preview-pack', a = $('.dock__a', dk); a.href = pack ? 'index.html' : 'inquire.html'; $('.dock__t', dk).textContent = pack ? 'Open the site' : 'Write your DM'; if (D.body.dataset.page === 'inquire') blocked.add('page'); dio = new IntersectionObserver(l => { l.forEach(e => e.isIntersecting ? blocked.add(e.target) : blocked.delete(e.target)); dock(); }, { rootMargin: '0px 0px -8% 0px' }); [$('#foot'), ...$$('.hero,.doors,.fnstack,[data-dm],[data-plan],[data-brief],[data-quiz],.closer,.city', main)].forEach(el => dio.observe(el)); dock(); });
+  App.page(main => { blocked = new Set(); dio?.disconnect(); const pack = D.body.dataset.page === 'preview-pack', a = $('.dock__a', dk); a.href = pack ? 'index.html' : 'inquire.html'; $('.dock__t', dk).textContent = pack ? 'Open the site' : 'Write your DM'; if (D.body.dataset.page === 'inquire') blocked.add('page'); dio = new IntersectionObserver(l => { l.forEach(e => e.isIntersecting ? blocked.add(e.target) : blocked.delete(e.target)); dock(); }, { rootMargin: '0px 0px -8% 0px' }); [$('#foot'), ...$$('.hero,.doors,.acc,.cmp,.fnstack,[data-dm],[data-plan],[data-brief],[data-quiz],.closer,.city', main)].forEach(el => dio.observe(el)); dock(); });
 
   /* ---------- ?notes=1: a caption that follows the page and explains it ---------- */
   const TOUR = W.SWP?.tour || [], ALL = TOUR.reduce((a, t) => a + t[1], 0); let back = false;

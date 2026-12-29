@@ -61,6 +61,21 @@
     return () => { gone = true; g?.ticker.remove(drift); tw?.kill(); tf?.kill(); io && io.disconnect(); ro.disconnect(); };
   });
 
+  /* ---------- seven functions, one open at a time, each with its own light ---------- */
+  App.page(main => {
+    const acc = $('[data-acc]', main); if (!acc) return; const ps = $$('.pan', acc), sec = acc.closest('[data-glow]'); let t;
+    const open = p => { if (p.classList.contains('is-on')) return; ps.forEach(x => { const on = x === p; x.classList.toggle('is-on', on); $('.pan__o', x).setAttribute('aria-expanded', on); $('.pan__b', x).inert = !on; }); wear(sec, App.lamp(p)); App.relight?.(); };
+    ps.forEach(p => { $('.pan__b', p).inert = !p.classList.contains('is-on'); $('.pan__o', p).addEventListener('click', e => { open(p); if (e.detail === 0) $('.pan__b .btn', p).focus({ preventScroll: true }); }); if (!App.touch) { p.addEventListener('pointerenter', () => { clearTimeout(t); t = setTimeout(open, 70, p); }); p.addEventListener('pointerleave', () => clearTimeout(t)); } });
+    return () => clearTimeout(t);
+  });
+
+  /* ---------- the two sliding rows rest while they are off screen, or when someone presses pause ---------- */
+  App.page(main => {
+    const s = $('[data-strip]', main), b = $('.strip__p', main); if (!s || calm) return; let off = false;
+    b.addEventListener('click', () => { off = !off; s.classList.toggle('is-off', off); b.setAttribute('aria-pressed', off); b.setAttribute('aria-label', off ? 'Play the photos' : 'Pause the photos'); });
+    if (!see) return; const io = new IntersectionObserver(l => s.classList.toggle('is-away', !l.at(-1).isIntersecting), { rootMargin: '100px' }); io.observe(s); return () => io.disconnect();
+  });
+
   /* ---------- headlines come into focus word by word; everything else rises just before it enters, and photos go from dark to lit ---------- */
   function split(h) {
     let i = 0; const walk = n => [...n.childNodes].forEach(c => {
@@ -69,7 +84,7 @@
   }
   App.page(main => {
     if (calm || !see) return; const hs = $$('[data-words]', main), late = App.moving ? 60 : 0; hs.forEach(split); if (App.moving) hs.forEach(h => { if (h.closest('.top,.hero')) h.classList.add('quick'); });
-    const sel = (innerWidth < 760 ? '.cov__l,' : '.cov__i,') + '.pb__l li,' + '.lead,.row,.quote,.credit,.body,.head__r,.faq__item,.hearts li,.b,.door,.dm,.plan__pick,.plan__body,.quiz,.brief__g,.brief__card,.lines > li,.pf__l li,.pc__l > *,.shot:not(.mas__i):not(.card):not(.shot--phone),.same .cmp,.nw__cell,.nine__h,.nine__p,.nq__a,.nq__b,.nq footer,.nq .feed,.day,.city__copy,.why__copy,.letter__card,.lamp:not(.abh__room):not(.tall__l),.asks__p,.roll__q,.closer__in,.wk__more,.foot__top > *';
+    const sel = (innerWidth < 760 ? '.cov__l,' : '.cov__i,') + '.pb__l li,' + '.lead,.row,.quote,.credit,.body,.head__r,.faq__item,.hearts li,.b,.door,.dm,.plan__pick,.plan__body,.quiz,.brief__g,.brief__card,.lines > li,.pf__l li,.pc__l > *,.shot:not(.mas__i):not(.card):not(.shot--phone),.same .cmp,.nw__cell,.nine__h,.nine__p,.nq__a,.nq__b,.nq footer,.nq .feed,.day,.city__copy,.acc,.steps > li,.strip,.why__copy,.letter__card,.lamp:not(.abh__room):not(.tall__l),.mom__chat,.asks__p,.roll__q,.closer__in,.wk__more,.foot__top > *';
     const all = [...new Set([...$$(sel, main), ...$$('.foot__top > *')])].filter(x => !x.closest('.top,.hero,.fnstack') && !x.parentElement.closest('.rv')), fold = innerHeight * 1.02;
     all.forEach(x => { if (!x.classList.contains('in') && (x.getBoundingClientRect().top + scrollY > fold || x.closest('.foot'))) x.classList.add('rv'); }); const wall = $$('.mas__i', main).filter(x => x.getBoundingClientRect().top + scrollY > fold); wall.forEach(x => x.classList.add('unlit'));
     const io = new IntersectionObserver(l => { let k = 0; l.sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top || a.boundingClientRect.left - b.boundingClientRect.left).forEach(e => { if (!e.isIntersecting) return; const x = e.target; io.unobserve(x); if (x.classList.contains('unlit')) { x.classList.remove('unlit'); return; } if (x.classList.contains('rv')) { x.style.setProperty('--d', Math.min(k++, 5) * 55 + 'ms'); x.classList.add('in'); setTimeout(() => { x.classList.remove('rv', 'in'); x.style.removeProperty('--d'); }, 1300); } else x.classList.add('in'); }); }, { rootMargin: '0px 0px 4% 0px' });
