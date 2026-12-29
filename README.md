@@ -14,7 +14,7 @@ Each photo’s two light colors are set next to it in `src/content.mjs` (`g`), p
 
 | Page | What it is for |
 | --- | --- |
-| `index.html` | Home, the front door: a turning fan of photos, seven doors into the site, the introduction post, then a short taste of the seven functions and the client messages |
+| `index.html` | Home, the front door: a turning fan of photos, seven doors into the site, the introduction post and a few client messages. Kept short on purpose: the seven functions are on Weddings and the rest of the messages on Pyaar notes |
 | `work.html` | Every photo, filtered by event and by photography or iPhone content. `work.html#photo` and `work.html#content` open with only those, handy as links in a story or a DM |
 | `weddings.html` | Baat pakki to walima, one card each, plus the planner |
 | `parties.html` | Showers, birthdays, graduations and portraits |
@@ -69,6 +69,8 @@ node build.mjs
 
 Fonts are Inter Tight for text and Fraunces for headings, both open source and served from `assets/fonts/`. The Fraunces files hold one light cut with Latin letters only, which keeps them near 20 KB each.
 
+The opening (a heart, the name, two shutter curtains) plays once per visit, for one to 2.4 seconds, and a tap skips it. It is in `core.js` (`App.opened`) and `main.css` (`.intro`). Links to a section and visitors with motion turned off never see it. With a mouse, the wheel glides through [Lenis](https://github.com/darkroomengineering/lenis) (MIT, `assets/vendor/`). Phones keep their own scrolling.
+
 To keep scrolling smooth, avoid `backdrop-filter`, animated `filter: blur()` and scaling large cards while the page scrolls.
 
 The built pages sit in the main folder because GitHub Pages serves them from there.
@@ -86,7 +88,7 @@ The preview is hidden from search. When it is approved, set `"indexable": true` 
 Everything comes from the public profile, story highlights and inquiry form of @shotwithpyaar. These points need a yes, a correction or a file:
 
 1. **Lines written for this site.** The page headlines, the short intros, the FAQ answers (for example, that a message does not book the date yet, and that the form works without an account), the reasons under the four booking details on the Inquire page, and the texts the planner, quiz and brief write. The three sentences on Home's large doors come from the pinned posts, rewritten to say “I”.
-2. **What each wedding function means.** One line each on the home page and two or three sentences each on the Weddings page, all written for this site. Please read these closely, for example manjay also being called haldi or mayoun, the Qur’an held over the bride at the rukhsati, and a shalima being a shaadi and walima in one.
+2. **What each wedding function means.** Two or three sentences each on the Weddings page, written for this site. Please read these closely, for example manjay also being called haldi or mayoun, the Qur’an held over the bride at the rukhsati, and a shalima being a shaadi and walima in one.
 3. **Function order.** Baat pakki, dholki, manjay, mehndi, nikkah, rukhsati, walima. Families vary.
 4. **"iPhone content" and "Photography" labels.** Every frame from a reel is labeled iPhone content and every photo from a post is labeled Photography. Some may have been taken on the G7X.
 5. **Ifrah & Amaan's nikkah.** The caption credits @shotwithpyaar for content and @baqarzaidiphotography for photo and video, and the Nikkah card and the photo viewer both say so. Is a frame from the reel fine to show?

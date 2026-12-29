@@ -17,6 +17,15 @@
     addEventListener('scroll', scroll, { passive: true }); wall.addEventListener('pointerover', over); return () => { io.disconnect(); removeEventListener('scroll', scroll); clearTimeout(t); };
   });
 
+  /* ---------- photos on their way: the frame glows in the photo's own light, then the photo fades in ---------- */
+  App.page(main => {
+    if (calm) return; $$('.shot__in > img,.card > img,.door > img,.next__pic > img,.closer__pic > img', main).forEach(i => {
+      if (i.complete) return; const box = i.parentElement; i.classList.add('is-coming'); box.classList.add('is-loading');
+      const end = () => { i.classList.remove('is-coming'); box.classList.remove('is-loading'); i.classList.add('is-here'); setTimeout(() => i.classList.remove('is-here'), 700); };
+      i.addEventListener('load', end, { once: true }); i.addEventListener('error', end, { once: true });
+    });
+  });
+
   /* ---------- the turning hero: drag, swipe, arrow keys, or let it turn by itself. The front photo lights the page ---------- */
   App.page(main => {
     const arc = $('[data-arc]', main); if (!arc) return; const cards = $$('.card', arc), n = cards.length, hero = arc.closest('.hero'), pause = $('.arc__pause', arc), lamps = cards.map(App.lamp), dark = cards.map(c => $('.card__k', c));
@@ -32,8 +41,8 @@
       const i = ((Math.round(t) % n) + n) % n; if (i === front) return; front = i; cards.forEach((c, k) => { const on = k === i; c.classList.toggle('is-front', on); c.tabIndex = on ? 0 : -1; const d = Math.min((k - i + n) % n, (i - k + n) % n), im = $('img', c); if (d < 3) im.loading = 'eager'; /* the cards at the back start with a small file. The full one is fetched just before a card reaches the front */ if (d < (m ? 2 : 3) && im.dataset.full) { im.sizes = im.dataset.full; delete im.dataset.full; } }); wear(hero, lamps[i]); App.relight?.();
     }
     const size = () => { const w = innerWidth; W = cards[0].offsetWidth || 1; m = w < 760 && innerHeight > 480; arc.style.setProperty('--cw', W + 'px'); draw(); };
-    function turn(t, dur = 1) { tw?.kill(); lead(t); if (calm || !g) { pos = t; draw(); return; } const o = { v: pos }; tw = g.to(o, { v: t, duration: dur, ease: 'power3.out', onUpdate: () => { pos = o.v; draw(); } }); }
-    const beat = () => { clearInterval(timer); if (calm || off) return; timer = setInterval(() => { if (seen && !D.hidden && !App.moving && !down && !arc.matches(':hover:not(.is-touch)') && !cards.includes(D.activeElement)) turn(Math.round(pos) + 1, 1.15); }, 3400); };
+    function turn(t, dur = 1, ease = 'power3.out') { tw?.kill(); lead(t); if (calm || !g) { pos = t; draw(); return; } const o = { v: pos }; tw = g.to(o, { v: t, duration: dur, ease, onUpdate: () => { pos = o.v; draw(); } }); }
+    const beat = () => { clearInterval(timer); if (calm || off) return; timer = setInterval(() => { if (seen && !D.hidden && !App.moving && !down && !arc.matches(':hover:not(.is-touch)') && !cards.includes(D.activeElement)) turn(Math.round(pos) + 1, 1.5, 'power2.inOut'); }, 3800); };
     arc.classList.toggle('is-touch', App.touch); arc.addEventListener('dragstart', e => e.preventDefault());
     arc.addEventListener('pointerdown', e => { if (e.button || e.target.closest('.arc__pause')) return; tw?.kill(); down = { x: e.clientX, p: pos, id: e.pointerId, lx: e.clientX, lt: e.timeStamp, v: 0 }; dragged = false; });
     arc.addEventListener('pointermove', e => { if (!down) return; const dx = e.clientX - down.x; if (!dragged && Math.abs(dx) < 7) return; if (!dragged) { dragged = true; try { arc.setPointerCapture(down.id); } catch (x) {} arc.classList.add('is-drag'); } const dt = Math.max(8, e.timeStamp - down.lt); down.v = .7 * (e.clientX - down.lx) / dt + .3 * down.v; down.lx = e.clientX; down.lt = e.timeStamp; pos = down.p - dx / (W * (m ? .74 : .92)); lead(pos); draw(); });
@@ -43,16 +52,8 @@
     arc.addEventListener('keydown', e => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return; e.preventDefault(); turn(Math.round(pos) + d, .7); const had = cards.includes(D.activeElement); if (had) cards[front].focus({ preventScroll: true }); beat(); });
     const what = pause.getAttribute('aria-label').slice(6); pause.addEventListener('click', () => { off = !off; pause.setAttribute('aria-pressed', off); pause.setAttribute('aria-label', (off ? 'Play ' : 'Pause ') + what); beat(); }); if (calm) pause.hidden = true;
     const io = see && new IntersectionObserver(l => { seen = l.at(-1).isIntersecting; }, { threshold: .2 }); io && io.observe(arc); const ro = new ResizeObserver(size); ro.observe(arc); size(); lead(0);
-    if (!fan) { const o = { v: 0 }; tf = g.to(o, { v: 1, duration: App.moving ? 1 : 1.3, delay: App.moving ? .06 : .15, ease: 'expo.out', onUpdate: () => { fan = o.v; draw(); }, onComplete: () => { fan = 1; draw(); } }); } beat();
-    return () => { clearInterval(timer); tw?.kill(); tf?.kill(); io && io.disconnect(); ro.disconnect(); };
-  });
-
-  /* ---------- seven functions, one open at a time, each with its own light ---------- */
-  App.page(main => {
-    const acc = $('[data-acc]', main); if (!acc) return; const ps = $$('.pan', acc), sec = acc.closest('[data-glow]'); let t;
-    const open = p => { if (p.classList.contains('is-on')) return; ps.forEach(x => { const on = x === p; x.classList.toggle('is-on', on); $('.pan__o', x).setAttribute('aria-expanded', on); $('.pan__b', x).inert = !on; }); wear(sec, App.lamp(p)); App.relight?.(); };
-    ps.forEach(p => { $('.pan__b', p).inert = !p.classList.contains('is-on'); $('.pan__o', p).addEventListener('click', e => { open(p); if (e.detail === 0) $('.pan__b .btn', p).focus({ preventScroll: true }); }); if (!App.touch) { p.addEventListener('pointerenter', () => { clearTimeout(t); t = setTimeout(open, 70, p); }); p.addEventListener('pointerleave', () => clearTimeout(t)); } });
-    return () => clearTimeout(t);
+    if (!fan) { const o = { v: 0 }; tf = g.to(o, { v: 1, paused: true, duration: App.moving ? 1 : 1.3, delay: App.moving ? .06 : .15, ease: 'expo.out', onUpdate: () => { fan = o.v; draw(); }, onComplete: () => { fan = 1; draw(); } }); } let gone = false; App.opened.then(() => { if (gone) return; tf?.play(); beat(); });
+    return () => { gone = true; clearInterval(timer); tw?.kill(); tf?.kill(); io && io.disconnect(); ro.disconnect(); };
   });
 
   /* ---------- headlines come into focus word by word; everything else rises just before it enters, and photos go from dark to lit ---------- */
@@ -63,14 +64,14 @@
   }
   App.page(main => {
     if (calm || !see) return; const hs = $$('[data-words]', main), late = App.moving ? 60 : 0; hs.forEach(split); if (App.moving) hs.forEach(h => { if (h.closest('.top,.hero')) h.classList.add('quick'); });
-    const sel = (innerWidth < 760 ? '.cov__l,' : '.cov__i,') + '.pb__l li,' + '.lead,.row,.quote,.credit,.body,.head__r,.faq__item,.hearts li,.b,.door,.dm,.plan__pick,.plan__body,.quiz,.brief__g,.brief__card,.lines > li,.pf__l li,.pc__l > *,.shot:not(.mas__i):not(.card):not(.shot--phone),.same .cmp,.nw__cell,.nine__h,.nine__p,.nq__a,.nq__b,.nq footer,.nq .feed,.day,.city__copy,.acc,.why__copy,.letter__card,.lamp:not(.abh__room):not(.tall__l),.mom__chat,.asks__p,.roll__q,.closer__in,.wk__more,.foot__top > *';
+    const sel = (innerWidth < 760 ? '.cov__l,' : '.cov__i,') + '.pb__l li,' + '.lead,.row,.quote,.credit,.body,.head__r,.faq__item,.hearts li,.b,.door,.dm,.plan__pick,.plan__body,.quiz,.brief__g,.brief__card,.lines > li,.pf__l li,.pc__l > *,.shot:not(.mas__i):not(.card):not(.shot--phone),.same .cmp,.nw__cell,.nine__h,.nine__p,.nq__a,.nq__b,.nq footer,.nq .feed,.day,.city__copy,.why__copy,.letter__card,.lamp:not(.abh__room):not(.tall__l),.asks__p,.roll__q,.closer__in,.wk__more,.foot__top > *';
     const all = [...new Set([...$$(sel, main), ...$$('.foot__top > *')])].filter(x => !x.closest('.top,.hero,.fnstack') && !x.parentElement.closest('.rv')), fold = innerHeight * 1.02;
     all.forEach(x => { if (!x.classList.contains('in') && (x.getBoundingClientRect().top + scrollY > fold || x.closest('.foot'))) x.classList.add('rv'); }); const wall = $$('.mas__i', main).filter(x => x.getBoundingClientRect().top + scrollY > fold); wall.forEach(x => x.classList.add('unlit'));
     const io = new IntersectionObserver(l => { let k = 0; l.sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top || a.boundingClientRect.left - b.boundingClientRect.left).forEach(e => { if (!e.isIntersecting) return; const x = e.target; io.unobserve(x); if (x.classList.contains('unlit')) { x.classList.remove('unlit'); return; } if (x.classList.contains('rv')) { x.style.setProperty('--d', Math.min(k++, 5) * 55 + 'ms'); x.classList.add('in'); setTimeout(() => { x.classList.remove('rv', 'in'); x.style.removeProperty('--d'); }, 1300); } else x.classList.add('in'); }); }, { rootMargin: '0px 0px 4% 0px' });
-    const t = setTimeout(() => [...hs, ...$$('.rv'), ...wall].forEach(x => io.observe(x)), late);
+    let t, gone = false; App.opened.then(() => { if (!gone) t = setTimeout(() => [...hs, ...$$('.rv'), ...wall].forEach(x => io.observe(x)), late); });
     /* the first screen: words, then the text and the pictures under them */
-    const first = $$('.top .lead,.top .row,.top .head__r,.top .tall > *,.top .trio > *,.top .vs__c,.top .nh__pic,.top .nf__pic,.top .dm,.wk__pill,.hero__by,.hero__f > *', main); let tw; if (g && first.length) tw = g.from(first, { opacity: 0, y: 34, duration: App.moving ? .6 : .85, stagger: App.moving ? .035 : .06, delay: App.moving ? .06 : .18, ease: 'power3.out', clearProps: 'transform,opacity' });
-    return () => { clearTimeout(t); io.disconnect(); tw?.kill(); };
+    const first = $$('.top .lead,.top .row,.top .head__r,.top .tall > *,.top .trio > *,.top .vs__c,.top .nh__pic,.top .nf__pic,.top .dm,.wk__pill,.hero__by,.hero__f > *', main); let tw; if (g && first.length) tw = g.from(first, { paused: true, immediateRender: true, opacity: 0, y: 34, duration: App.moving ? .6 : .85, stagger: App.moving ? .035 : .06, delay: App.moving ? .06 : .18, ease: 'power3.out', clearProps: 'transform,opacity' }); App.opened.then(() => { if (!gone) tw?.play(); });
+    return () => { gone = true; clearTimeout(t); io.disconnect(); tw?.kill(); };
   });
 
   /* ---------- the statement lights up as you read ---------- */

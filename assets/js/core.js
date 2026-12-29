@@ -16,12 +16,28 @@
     start() { const main = $('#main'); starts.forEach(fn => { try { const c = fn(main); if (typeof c === 'function') cleans.push(c); } catch (e) { console.error(e); } }); },
     stop() { cleans.splice(0).forEach(c => { try { c(); } catch (e) { console.error(e); } }); },
     say(t) { const l = $('#live'); l.textContent = ''; setTimeout(() => { l.textContent = t; }, 60); },
-    to(y, now) { W.scrollTo({ top: y, behavior: now || calm ? 'instant' : 'smooth' }); },
+    to(y, now) { if (App.lenis) { App.lenis.resize(); App.lenis.scrollTo(y, { immediate: !!now, force: true, duration: 1.1 }); return; } W.scrollTo({ top: y, behavior: now || calm ? 'instant' : 'smooth' }); },
     /* function cards stick while the next one slides over, so their real place is added up from the stack, less the gap they keep under the menu */
     cardTop(el) { const px = (e, k) => parseFloat(getComputedStyle(e)[k]) || 0, up = el.parentElement; let y = up.getBoundingClientRect().top + W.scrollY + px(up, 'paddingTop'); for (const c of up.children) { y += px(c, 'marginTop'); if (c === el) break; y += c.offsetHeight + px(c, 'marginBottom'); } return y; },
     /* a heading has to clear the header. In low windows it is only there when a page opens at a section, and on the way up */
     toEl(el, now) { if (el.matches('.fn')) return App.to(Math.max(0, App.cardTop(el) - under()), now); const px = k => parseFloat(getComputedStyle(el)[k]) || 0, y = el.getBoundingClientRect().top + W.scrollY; App.to(Math.max(0, y - Math.max(px('scrollMarginTop'), now || tall.matches || y < W.scrollY ? under() + 18 - px('paddingTop') : 0)), now); }
   };
+
+  /* ---------- the opening: the curtains stay shut until the first photo and the lettering are ready, 1 second at least and 2.4 at most. A tap, a key or the wheel opens them right away. Whatever moves on the first screen waits for App.opened ---------- */
+  App.opened = new Promise(open => {
+    if (!R.classList.contains('intro-on')) { open(); return; }
+    const wait = t => new Promise(r => setTimeout(r, t)), skips = ['click' /* not pointerdown: the tap must end on the curtain, or it would open the photo behind it */, 'keydown', 'wheel', 'touchmove']; let done = false;
+    const go = () => { if (done) return; done = true; skips.forEach(k => removeEventListener(k, go)); R.classList.add('intro-out'); setTimeout(open, 260); setTimeout(() => { R.classList.remove('intro-on', 'intro-out'); $('#intro').remove(); }, 1050); };
+    skips.forEach(k => addEventListener(k, go, { passive: true }));
+    const first = $('.card.is-front img,.top img'); Promise.race([wait(2400), Promise.all([wait(1000), D.fonts?.ready, first?.decode?.().catch(() => {})])]).then(go);
+  });
+
+  /* ---------- with a mouse the wheel glides instead of jumping. Phones keep their own scrolling and never load this file ---------- */
+  if (!calm && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    const s = D.createElement('script'); s.src = 'assets/vendor/lenis.min.js';
+    s.onload = () => { const l = App.lenis = new W.Lenis({ lerp: .12, wheelMultiplier: 1, /* the menu and the photo viewer hold the page still */ virtualScroll: () => R.style.overflow !== 'hidden' && D.body.style.overflow !== 'hidden' }); const tick = t => { l.raf(t); requestAnimationFrame(tick); }; requestAnimationFrame(tick); };
+    D.head.append(s);
+  }
 
   /* ---------- keyboard: a control can be focused while the next function card covers it, so its own card comes back ---------- */
   D.addEventListener('focusin', e => {
@@ -40,8 +56,8 @@
   /* ---------- between pages the lights change: this page dims, the room takes the next page's colours and its name shows, then the new page comes up ---------- */
   const turn = $('#turn');
   const Lights = {
-    down([name, a, b]) { turn.textContent = name; turn.style.setProperty('--g2', b); R.classList.remove('is-up-now'); R.classList.add('is-dim'); App.glow(a, b, true); return new Promise(r => setTimeout(r, 180)); },
-    up() { R.classList.remove('is-dim'); R.classList.add('is-up-now'); return new Promise(r => setTimeout(() => { R.classList.remove('is-up-now'); r(); }, 300)); }
+    down([name, a, b]) { turn.textContent = name; turn.style.setProperty('--g2', b); R.classList.remove('is-up-now'); R.classList.add('is-dim'); App.glow(a, b, true); return new Promise(r => setTimeout(r, 230)); },
+    up() { R.classList.remove('is-dim'); R.classList.add('is-up-now'); return new Promise(r => setTimeout(() => { R.classList.remove('is-up-now'); r(); }, 450)); }
   };
 
 
@@ -112,7 +128,7 @@
   const dk = $('#dock'); let blocked = new Set(), dio; dk.hidden = false;
   function dock() { dk.classList.toggle('is-on', W.scrollY > innerHeight * .7 && !down && !blocked.size && !Menu.open && !App.moving); }
   App.dock = dock;
-  App.page(main => { blocked = new Set(); dio?.disconnect(); const pack = D.body.dataset.page === 'preview-pack', a = $('.dock__a', dk); a.href = pack ? 'index.html' : 'inquire.html'; $('.dock__t', dk).textContent = pack ? 'Open the site' : 'Write your DM'; if (D.body.dataset.page === 'inquire') blocked.add('page'); dio = new IntersectionObserver(l => { l.forEach(e => e.isIntersecting ? blocked.add(e.target) : blocked.delete(e.target)); dock(); }, { rootMargin: '0px 0px -8% 0px' }); [$('#foot'), ...$$('.hero,.doors,.acc,.fnstack,[data-dm],[data-plan],[data-brief],[data-quiz],.closer,.city', main)].forEach(el => dio.observe(el)); dock(); });
+  App.page(main => { blocked = new Set(); dio?.disconnect(); const pack = D.body.dataset.page === 'preview-pack', a = $('.dock__a', dk); a.href = pack ? 'index.html' : 'inquire.html'; $('.dock__t', dk).textContent = pack ? 'Open the site' : 'Write your DM'; if (D.body.dataset.page === 'inquire') blocked.add('page'); dio = new IntersectionObserver(l => { l.forEach(e => e.isIntersecting ? blocked.add(e.target) : blocked.delete(e.target)); dock(); }, { rootMargin: '0px 0px -8% 0px' }); [$('#foot'), ...$$('.hero,.doors,.fnstack,[data-dm],[data-plan],[data-brief],[data-quiz],.closer,.city', main)].forEach(el => dio.observe(el)); dock(); });
 
   /* ---------- ?notes=1: a caption that follows the page and explains it ---------- */
   const TOUR = W.SWP?.tour || [], ALL = TOUR.reduce((a, t) => a + t[1], 0); let back = false;
