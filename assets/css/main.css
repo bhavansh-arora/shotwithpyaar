@@ -313,13 +313,12 @@ img.is-here{animation:here .6s ease}
 /* short phones: the small screens in the fan have no room for their names next to the pause button */
 @media (max-width:759px) and (max-height:790px),(max-height:480px){.card--page .card__t{display:none}}
 @media (max-width:759px) and (min-height:481px){
-  .hero:not(.hero--pack){grid-template:auto auto minmax(0,1fr)/minmax(0,1fr)}
+  .hero:not(.hero--pack){grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr)}
   .hero:not(.hero--pack) :is(.hero__h,.arc,.hero__p,.row){grid-column:1}
   .hero:not(.hero--pack) .hero__f{display:contents}
   .hero:not(.hero--pack) .hero__p{grid-row:2;justify-self:center;margin-top:13px;padding-inline:12px;max-width:26em;text-align:center;font-size:clamp(15px,4.1vw,16.5px);line-height:1.38}
-  .hero:not(.hero--pack) .arc{grid-row:3;margin:clamp(14px,2.4vh,24px) 0 27px}
-  .hero:not(.hero--pack) .row{grid-row:3;align-self:end;justify-self:center;position:relative;z-index:2;width:calc(100% - 2*var(--p))}
-  .hero:not(.hero--pack) .card__t{padding-bottom:44px}
+  .hero:not(.hero--pack) .arc{grid-row:3;margin:clamp(14px,2.4vh,24px) 0 clamp(26px,4.4vh,36px)}
+  .hero:not(.hero--pack) .row{grid-row:4;margin-top:0;justify-self:center;position:relative;z-index:2;width:calc(100% - 2*var(--p))}
   @media (max-height:600px){.hero:not(.hero--pack) .card__t{display:none}}
   /* shadows end above the bottom of the hero, so no line shows where the next section starts */
   .hero:not(.hero--pack) .btn{box-shadow:0 6px 20px -8px rgba(0,0,0,.7)}

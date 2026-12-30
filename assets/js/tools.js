@@ -222,7 +222,9 @@
       if (on.length > n) { const mid = (Math.max(...y) + Math.min(...y)) / 2; last.forEach((i, c) => { const most = h[i] * .14; h[i] += Math.round(Math.max(-most, Math.min(most, mid - y[c]))); }); }
       y.fill(0); items.forEach(el => { el.classList.toggle('is-out', !on.includes(el)); el.style.width = cw + 'px'; });
       on.forEach((el, i) => { const c = col[i]; el.style.height = h[i] + 'px'; el.style.transform = `translate(${x0 + c * (cw + gap)}px,${y[c]}px)`; y[c] += h[i] + gap; });
-      mas.style.height = Math.max(0, ...y) + 'px'; none.hidden = on.length > 0;
+      const H = Math.max(0, ...y); mas.style.height = H + 'px';
+      /* the photos that are filtered out go back to the top. Left where they were, they would keep the page long and leave empty room under the footer */
+      items.forEach(el => { if (on.includes(el)) return; el.style.transform = 'none'; el.style.height = Math.min(H, cw) + 'px'; }); none.hidden = on.length > 0;
     }
     const many = (c, k) => items.filter(el => (c === 'all' || S.shots[el.dataset.shot].cat === c) && (k === 'all' || el.dataset.kind === k)).length;
     function marks() { $$('[data-cat]', g).forEach(b => { b.setAttribute('aria-pressed', b.dataset.cat === cat); $('sup', b).textContent = many(b.dataset.cat, kind) || many(b.dataset.cat, 'all'); }); $$('[data-kindf]', g).forEach(b => { b.setAttribute('aria-pressed', b.dataset.kindf === kind); b.disabled = !many(cat, b.dataset.kindf); }); }
